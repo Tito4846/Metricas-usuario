@@ -40,22 +40,26 @@ function ccma(): string {
     <p>Total saldo deudor: 45,000.00</p><p>Total saldo acreedor: 0.00</p>`;
 }
 
-export async function abrirArcaFalsa(): Promise<{ login: string; portal: string; cerrar: () => void }> {
+export async function abrirArcaFalsa(alIngresar = () => {}): Promise<{ login: string; portal: string; vencer: () => void; cerrar: () => void }> {
   const a = express();
   a.use(express.urlencoded({ extended: false }));
   let base = '';
+  let abierta = false;
   const login = (paso: 'usuario' | 'clave', msg = '') => pagina(`<form method="post" action="/login"><span id="F1:msg">${msg}</span>
     ${paso === 'usuario' ? '<input id="F1:username" name="usuario"><input type="submit" id="F1:btnSiguiente" value="Siguiente">' : '<input id="F1:password" name="clave" type="password"><input type="submit" id="F1:btnIngresar" value="Ingresar">'}</form>`);
   a.get('/login', (_q, r) => void r.send(login('usuario')));
   a.post('/login', (q, r) => {
     if (q.body.usuario !== undefined) return void r.send(q.body.usuario === CUIT ? login('clave') : login('usuario', 'Número de CUIL/CUIT incorrecto'));
     if (q.body.clave !== CLAVE) return void r.send(login('clave', 'Clave o usuario incorrecto'));
+    alIngresar();
+    abierta = true;
+    r.cookie('sesion', 'abierta');
     r.redirect(`${base.replace('localhost', '127.0.0.1')}/portal`);
   });
-  a.get('/portal', (_q, r) => void r.send(pagina(`<input id="buscadorInput">
+  a.get('/portal', (_q, r) => void (!abierta ? r.redirect('/login') : r.send(pagina(`<input id="buscadorInput">
     <a href="/mc" target="_blank">Mis Comprobantes</a> <a href="/mono" target="_blank">Monotributo</a> <a href="/ccma" target="_blank">CCMA - Cuenta corriente de monotributistas</a>
     <a href="#" onclick="document.getElementById('no').hidden=false">Comprobantes en línea</a>
-    <div id="no" hidden>Estás por agregar el servicio <button onclick="this.parentNode.hidden=true">Cancelar</button></div>`)));
+    <div id="no" hidden>Estás por agregar el servicio <button onclick="this.parentNode.hidden=true">Cancelar</button></div>`))));
   a.get('/mono', (_q, r) => void r.send(pagina(`<p>CUIT ${CON_GUIONES}</p><h1>Categoría C LOCACIONES DE SERVICIOS</h1><p>Cuota mensual: $ 45.000,00</p><p>Débito Automático Podés pagar tu cuota mediante débito. Adherirme</p>`)));
   a.get('/ccma', (q, r) => void r.send(pagina(`<p>CUIT ${CON_GUIONES}</p>${q.query['calcular'] ? ccma() : '<form><input type="hidden" name="calcular" value="1"><button>Cálculo de deuda</button></form>'}`)));
   a.get('/mc', (_q, r) => void r.send(pagina(`<h1>Elegí a quién representar</h1><a href="/mc/menu">PRUEBA JUANA ${CON_GUIONES}</a> <a href="/mc/otro">OTRA PERSONA 27-22222222-3</a>`)));
@@ -75,5 +79,5 @@ export async function abrirArcaFalsa(): Promise<{ login: string; portal: string;
     const s = a.listen(0, () => ok(s));
   });
   base = `http://localhost:${(servidor.address() as AddressInfo).port}`;
-  return { login: `${base}/login`, portal: `${base.replace('localhost', '127.0.0.1')}/portal`, cerrar: () => { servidor.closeAllConnections(); servidor.close(); } };
+  return { login: `${base}/login`, portal: `${base.replace('localhost', '127.0.0.1')}/portal`, vencer: () => { abierta = false; }, cerrar: () => { servidor.closeAllConnections(); servidor.close(); } };
 }

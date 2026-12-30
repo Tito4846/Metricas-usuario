@@ -4,7 +4,7 @@ import { chromium, type Browser, type BrowserContext, type Locator, type Page } 
 import { leerComprobantes } from './comprobantes';
 import { nombreTipo, type Comprobante } from './fiscal';
 import { periodosDescarga } from './motor';
-import { claveDe, guardar, leerGuardados, periodoDelTexto, ponerPeriodos, textoPdf, type Periodos } from './periodos';
+import { claveDe, periodoDelTexto, ponerPeriodos, textoPdf, type Periodos } from './periodos';
 import { categoriasArca } from '../datos/categorias-arca';
 import { actividadDe, categoriaDeJson, categoriaPorCuota, leerCcma, leerMonotributo, pagosVacios, type DatosMonotributo, type Tabla } from './pagos';
 import type { DatosPagosArca, Representado } from '@shared/models';
@@ -35,6 +35,9 @@ const visible = (page: Page, s: string) => page.locator(s).first().isVisible().c
 
 /** El Chrome del bot trabaja sin ventana (headless), salvo con BOT_VISIBLE=1. */
 const A_LA_VISTA = process.env['BOT_VISIBLE'] === '1';
+
+/** La sesión de ARCA que había quedado abierta ya no sirve, y no hay clave para abrir otra. */
+export class SesionVencida extends Error {}
 
 /** ARCA no aceptó la clave de un cliente: es de ese cliente, no un problema de ARCA. */
 export class ClaveRechazada extends Error {}
@@ -113,6 +116,8 @@ const TIPOS = [11, 12, 13, 15, 19, 20, 21, 211, 212, 213];
 /** Lo más que se espera por cliente bajando PDF; lo que falte se lee la próxima vez. */
 const TOPE_PERIODOS = 4 * 60_000;
 
+export type SesionArca = Awaited<ReturnType<BrowserContext['storageState']>>;
+
 export class Arca {
   private constructor(
     private readonly navegador: Browser,
@@ -120,7 +125,7 @@ export class Arca {
     private readonly page: Page,
     private readonly registrar: Registrar,
     /** El cliente con cuya clave se entra; null: solo el Chrome, sin sesión. */
-    private readonly como: { cuit: string; clave: string; guardar: boolean } | null = null,
+    private readonly como: { cuit: string; clave: string | null } | null = null,
   ) {}
 
   /** El contribuyente, si Mis Comprobantes no pide elegir a quién representar. */
@@ -145,14 +150,15 @@ export class Arca {
     }
   }
 
-  /** Otra sesión en el mismo Chrome, aislada de las demás, con la clave del cliente. */
-  async entrarComo(cuit: string, clave: string, guardar: boolean): Promise<Arca> {
-    const contexto = await Arca.nuevoContexto(this.navegador);
-    return new Arca(this.navegador, contexto, await contexto.newPage(), this.registrar, { cuit, clave, guardar });
+  /** Otra sesión en el mismo Chrome, aislada de las demás: con la clave, o con una sesión de ARCA que siga abierta. */
+  async entrarComo(cuit: string, clave: string | null, abierta?: SesionArca): Promise<Arca> {
+    const contexto = await Arca.nuevoContexto(this.navegador, abierta);
+    return new Arca(this.navegador, contexto, await contexto.newPage(), this.registrar, { cuit, clave });
   }
 
-  private static async nuevoContexto(navegador: Browser): Promise<BrowserContext> {
+  private static async nuevoContexto(navegador: Browser, storageState?: SesionArca): Promise<BrowserContext> {
     const contexto = await navegador.newContext({
+      storageState,
       viewport: A_LA_VISTA ? null : { width: 1600, height: 900 },
       locale: 'es-AR',
       timezoneId: 'America/Argentina/Buenos_Aires',
@@ -166,6 +172,11 @@ export class Arca {
 
   get contextoChrome(): BrowserContext {
     return this.contexto;
+  }
+
+  /** Las cookies de ARCA, para actualizar un rato después sin pedir la clave de nuevo. */
+  sesionAbierta(): Promise<SesionArca> {
+    return this.contexto.storageState();
   }
 
   async cerrar(): Promise<void> {
@@ -187,6 +198,7 @@ export class Arca {
       this.registrar('Sesión de ARCA vigente: no hace falta volver a entrar.');
       return;
     }
+    if (!c.clave) throw new SesionVencida('Se cerró la sesión de ARCA: ingresá tu clave para actualizar.');
     if (conSesion) {
       await this.page.goto(LOGIN, { waitUntil: 'domcontentloaded' });
       await this.page.locator(USUARIO).waitFor({ state: 'visible' });
@@ -198,6 +210,8 @@ export class Arca {
     await this.avisarCaptcha(CLAVE);
     if (!(await visible(this.page, CLAVE))) throw await this.rechazo();
     await this.page.locator(CLAVE).fill(c.clave);
+    // Ya no hace falta: no queda ni en la memoria.
+    c.clave = null;
     if (await visible(this.page, CAPTCHA)) await this.avisarCaptcha(BUSCADOR);
     else {
       await this.page.locator(INGRESAR).click();
@@ -245,7 +259,7 @@ export class Arca {
       });
       return;
     }
-    throw new Error('ARCA pidió un captcha y el bot trabaja sin ventana: no se puede completar. Probá más tarde o abrí la app con BOT_VISIBLE=1.');
+    throw new Error('ARCA pidió un captcha y el bot trabaja sin ventana: no se puede completar. Probá más tarde.');
   }
 
   private async rechazo(): Promise<Error> {
@@ -569,10 +583,8 @@ export class Arca {
    * Completa el período de los emitidos con el PDF de cada uno. No falla: los que no se
    * pudieron leer quedan sin período. Solo entra a «Consultas»; nunca a «Generar».
    */
-  async periodos(cliente: { cuit: string; nombre: string }, lista: Comprobante[], carpeta: string): Promise<Comprobante[]> {
+  async periodos(cliente: { cuit: string; nombre: string }, lista: Comprobante[], carpeta: string, guardados: Periodos): Promise<Comprobante[]> {
     const { cuit } = cliente;
-    // Sin permiso para guardar, los períodos leídos no se escriben en el disco.
-    const guardados: Periodos = await leerGuardados(cuit).catch(() => ({}));
     const faltan = new Map(lista.filter((c) => c.periodo === undefined && c.numero != null && !(claveDe(c) in guardados)).map((c) => [claveDe(c), c]));
     if (!faltan.size) return ponerPeriodos(lista, guardados);
     this.registrar(`Buscando el período de ${faltan.size} comprobante(s) en Comprobantes en línea...`);
@@ -611,7 +623,6 @@ export class Arca {
     } catch (e) {
       this.registrar(e instanceof ServicioAusente ? '«Comprobantes en línea» no está habilitado.' : `⚠ Comprobantes en línea: ${(e as Error).message.split('\n')[0]}`);
     }
-    if (faltan.size < total && this.como!.guardar) await guardar(cuit, guardados).catch(() => undefined);
     this.registrar(`Período leído en ${total - faltan.size} de ${total} comprobante(s).${faltan.size ? ` Los demás cuentan en su fecha de emisión (punto de venta ${[...new Set([...faltan.values()].map((c) => c.puntoVenta))].sort((a, b) => a! - b!).join(', ')}).` : ''}`);
     return ponerPeriodos(lista, guardados);
   }

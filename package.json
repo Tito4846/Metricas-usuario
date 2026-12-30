@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "postinstall": "npm install --prefix backend",
-    "celular": "npm run celular --prefix backend --",
+    "servidor": "npm run local --prefix backend",
+    "apk": "node herramientas/apk.mjs",
     "demo": "concurrently -k -n api,web -c cyan,magenta \"npm run demo --prefix backend\" \"ng serve --port 4201 --proxy-config proxy.demo.json\""
   },
   "private": true,
@@ -30,6 +31,7 @@
     "@angular/build": "^22.2.3",
     "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.0",
+    "@peculiar/x509": "^1.14.3",
     "@tailwindcss/postcss": "^4.3.5",
     "concurrently": "^9.2.5",
     "jsdom": "^30.0.0",

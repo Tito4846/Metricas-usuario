@@ -1,32 +1,19 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { getDocumentProxy } from 'unpdf';
-import { DATA_DIR } from '../config';
+import type { PeriodosLeidos } from '@shared/gestor';
 import { isoDia, type Comprobante } from './fiscal';
 
 /**
  * El período facturado de cada comprobante emitido. El CSV de Mis Comprobantes no lo trae
  * («Número Desde / Hasta» son números de comprobante): sale del PDF de «Comprobantes en línea».
- * Una factura no cambia, así que cada PDF se baja una sola vez y el resultado queda guardado.
+ * Una factura no cambia, así que cada PDF se baja una sola vez: el resultado lo guarda el celular y lo manda en la próxima lectura.
  */
 
 /** Las fechas del período, o null si el PDF se leyó y no tiene (venta de productos). */
 export type Periodo = [desde: string, hasta: string] | null;
-export type Periodos = Record<string, Periodo>;
+export type Periodos = PeriodosLeidos;
 
 /** «11-3-205»: tipo, punto de venta y número. */
 export const claveDe = (c: Pick<Comprobante, 'tipo' | 'puntoVenta' | 'numero'>) => `${c.tipo}-${c.puntoVenta}-${c.numero}`;
-
-const ruta = (cuit: string) => join(DATA_DIR, 'periodos', `${cuit}.json`);
-
-export async function leerGuardados(cuit: string): Promise<Periodos> {
-  return JSON.parse(await readFile(ruta(cuit), 'utf-8').catch(() => '{}')) as Periodos;
-}
-
-export async function guardar(cuit: string, periodos: Periodos): Promise<void> {
-  await mkdir(join(DATA_DIR, 'periodos'), { recursive: true });
-  await writeFile(ruta(cuit), JSON.stringify(periodos), 'utf-8');
-}
 
 /** Los que no están en `periodos` quedan sin período conocido. */
 export function ponerPeriodos(lista: Comprobante[], periodos: Periodos): Comprobante[] {

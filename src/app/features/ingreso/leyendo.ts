@@ -9,7 +9,7 @@ import { SesionStore } from '../../core/sesion.store';
       <span class="girador girador-oscuro"></span>
       <div class="min-w-0 flex-1">
         <strong class="block">Leyendo tus datos en ARCA</strong>
-        <span class="suave text-sm">{{ paso() }}</span>
+        <span class="suave text-sm">{{ sesion.sinConexion() ? 'Sin conexión: se sigue intentando…' : paso() }}</span>
       </div>
       <button type="button" class="btn btn-secundario btn-sm" (click)="sesion.cancelar()">Cancelar</button>
     </section>

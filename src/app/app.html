@@ -7,33 +7,12 @@
   </header>
 
   <main class="pagina">
-    @if (vinculando()) {
-      <app-vincular (listo)="vinculado()" />
-    } @else {
-    @if (sesion.sinConexion(); as motivo) {
-      <div class="alerta alerta-error" role="alert">
-        <div class="flex-1"><strong>{{ enCelular ? 'No se pudo conectar con tu PC.' : 'No responde el lector de ARCA.' }}</strong> {{ motivo }}</div>
-        <button type="button" class="btn btn-secundario btn-sm" (click)="sesion.iniciar()">Reintentar</button>
-        @if (enCelular) { <button type="button" class="btn btn-fantasma btn-sm" (click)="vinculando.set(true)">Cambiar conexión</button> }
-      </div>
-    }
-    @if (sesion.estado()) {
+    @if (sesion.listo()) {
       @if (sesion.leyendo()) { <app-leyendo class="mx-auto block w-full max-w-[34rem]" /> }
-      @if (pideClave()) { <app-ingreso /> }
+      @if (sesion.pideClave()) { <app-ingreso /> }
       @if (sesion.metricas()) { <app-mis-metricas /> }
-      @else if (sesion.perfil()?.tieneClave && !sesion.leyendo()) {
-        <section class="card vacio">
-          <strong>Todavía no hay métricas</strong>
-          <span>{{ sesion.lectura()?.error ?? 'La lectura no llegó a terminar.' }}</span>
-          <div class="flex gap-2">
-            <button type="button" class="btn btn-primario" (click)="sesion.actualizar()">Leer ARCA</button>
-            <button type="button" class="btn btn-fantasma" (click)="sesion.olvidar()">{{ sesion.perfil()!.guardado ? 'Borrar mis datos' : 'Salir' }}</button>
-          </div>
-        </section>
-      }
-    } @else if (!sesion.sinConexion()) {
-      <section class="card vacio" role="status"><span>{{ enCelular ? 'Conectando con tu PC…' : 'Abriendo…' }}</span></section>
-    }
+    } @else {
+      <section class="card vacio" role="status"><span>Abriendo…</span></section>
     }
   </main>
 </div>

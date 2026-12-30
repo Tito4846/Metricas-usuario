@@ -1,0 +1,7 @@
+# Solo entra lo que usa el servidor.
+*
+!backend/package.json
+!backend/package-lock.json
+!backend/tsconfig.json
+!backend/src
+!shared

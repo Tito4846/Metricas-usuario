@@ -1,137 +1,105 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { Conocido, Perfil } from '@shared/gestor';
 import type { MetricasCliente } from '@shared/models';
-import type { EstadoLectura } from '@shared/gestor';
 import { categoriasArca } from '../datos/categorias-arca';
-import { fusionar, sinLectura } from '../datos/metricas';
-import { CARPETA_DIAGNOSTICO, guardarSesion, sesionActual, type Sesion } from '../datos/perfil';
-import { Arca, ClaveRechazada } from './bot';
+import { ajusteIpc } from '../datos/ipcIndecService';
+import { ponerAlDia, sinLectura } from '../datos/metricas';
+import type { Sesion } from '../sesiones';
+import { Arca, ClaveRechazada, SesionVencida } from './bot';
 import { calcularFacturacion, evaluar, isoDia, type Comprobante } from './fiscal';
 import { periodo12m } from './motor';
 
-/** Una lectura completa: entra a ARCA, baja pagos y comprobantes, y calcula las métricas. De a una por vez. */
-
-let lectura: EstadoLectura = { estado: 'inactiva', pasos: [], error: null };
-let arca: Arca | null = null;
-let cancelada = false;
-export const estadoLectura = () => lectura;
-export const leyendo = () => lectura.estado === 'leyendo';
-
-const anotar = (m: string) => {
-  lectura.pasos.push(m);
-};
 const errorDe = (e: unknown) =>
-  /Executable doesn't exist|channel/i.test((e as Error).message) ? 'Falta Google Chrome: instalalo y volvé a intentar.' : (e as Error).message.split('\n')[0];
+  /Executable doesn't exist|channel/i.test((e as Error).message) ? 'El servidor no tiene Google Chrome instalado.' : (e as Error).message.split('\n')[0];
 
-export function limpiarLectura() {
-  lectura = { estado: 'inactiva', pasos: [], error: null };
-}
+/**
+ * Una lectura completa: entra a ARCA, baja pagos y comprobantes, y calcula las métricas.
+ * Con `clave` null se usa la sesión de ARCA que quedó abierta. La clave no se guarda en ningún lado.
+ */
+export async function leer(s: Sesion, clave: string | null, conocido: Conocido): Promise<void> {
+  const pasos = ['Abriendo Chrome...'];
+  s.lectura = { estado: 'leyendo', pasos, error: null };
+  s.resultado = null;
+  const anotar = (m: string) => void pasos.push(m);
+  // Cancelar o salir cambian el estado desde afuera y cierran el Chrome: lo que falle después no es un error.
+  const cancelada = () => s.lectura.estado === 'cancelada';
 
-export async function cancelar(): Promise<void> {
-  if (!leyendo()) return;
-  cancelada = true;
-  anotar('Cancelando...');
-  await arca?.cerrar();
-}
-
-/** Arranca en segundo plano; el avance se consulta con `estadoLectura`. */
-export function iniciar(s: Sesion): Promise<void> {
-  if (leyendo()) throw new Error('Ya hay una lectura en curso: esperá a que termine.');
-  if (!s.clave) throw new Error('Falta la clave fiscal: volvé a ingresarla.');
-  cancelada = false;
-  lectura = { estado: 'leyendo', pasos: ['Abriendo Chrome...'], error: null };
-  return leer({ ...s });
-}
-
-async function leer(s: Sesion): Promise<void> {
   const intento = new Date().toISOString();
-  let adentro = false;
+  const perfil: Perfil = { cuit: s.cuit, nombre: conocido.nombre ?? '', categoria: conocido.categoria, actividad: conocido.actividad };
+  const periodos = { ...conocido.periodos };
   let base: MetricasCliente | null = null;
-  let suya: Arca | null = null;
-  let temporal: string | null = null;
-  let final: EstadoLectura['estado'] = 'lista';
+  let error: string | null = null;
+  let motivo: Sesion['lectura']['motivo'];
+  let navegador: Arca | null = null;
+  // Las capturas del bot tienen datos personales: van a una carpeta que se borra al terminar.
+  const carpeta = await mkdtemp(join(tmpdir(), 'gestor-metricas-'));
+  let topes: Record<string, number> = {};
+  let tabla: Awaited<ReturnType<typeof categoriasArca>>['categorias'] = [];
   try {
-    // Las capturas para corregir el bot tienen datos personales: sin permiso van a una carpeta que se borra al terminar.
-    const carpeta = s.guardar ? CARPETA_DIAGNOSTICO : (temporal = await mkdtemp(join(tmpdir(), 'gestor-metricas-')));
-    if (s.guardar) await rm(carpeta, { recursive: true, force: true });
-    await mkdir(carpeta, { recursive: true });
+    tabla = (await categoriasArca()).categorias;
+    topes = Object.fromEntries(tabla.map((c) => [c.letra, c.ingresosBrutos]));
+    const conError = (): MetricasCliente => ({ ...sinLectura(perfil, topes), ultimo_intento: intento, estado_delegacion: 'error' });
 
-    const escalas = await categoriasArca();
-    const topes = Object.fromEntries(escalas.categorias.map((c) => [c.letra, c.ingresosBrutos]));
-    const conError = (): MetricasCliente => ({ ...sinLectura(s, topes), ultimo_intento: intento, estado_delegacion: 'error' });
+    navegador = await Arca.abrir(anotar);
+    s.chrome = navegador;
+    if (cancelada()) return;
+    const arca = await navegador.entrarComo(s.cuit, clave, s.arca ?? undefined);
+    clave = null;
+    await arca.iniciarSesion();
+    base = conError();
 
-    arca = await Arca.abrir(anotar);
-    if (cancelada) return;
-    suya = await arca.entrarComo(s.cuit, s.clave!, s.guardar);
+    // Los pagos van primero: traen la categoría vigente, con la que se evalúa lo facturado.
+    anotar('Leyendo tu categoría y tus pagos...');
+    const pagos = await arca.pagos(carpeta, !!perfil.categoria);
+    if (cancelada()) return;
+    perfil.categoria = pagos.datos.categoria_vigente ?? perfil.categoria;
+    perfil.actividad = pagos.actividad ?? perfil.actividad;
+    base = { ...conError(), pagos_arca: pagos.datos };
+
+    anotar('Leyendo tus comprobantes emitidos...');
+    const representados = await arca.abrirMisComprobantes();
+    perfil.nombre = representados.find((r) => r.cuit === s.cuit)?.nombre || perfil.nombre;
+    const { lista, avisos } = await arca.comprobantes(s.cuit, 'Emitidos');
+    avisos.push(...pagos.avisos);
+    anotar('Leyendo tus compras y gastos...');
+    let recibidos: Comprobante[] | null = null;
     try {
-      await suya.iniciarSesion();
-      // Recién ahora se sabe que la clave sirve: antes no se guarda.
-      adentro = true;
-      base = conError();
-      await guardarSesion(s);
-
-      // Los pagos van primero: traen la categoría vigente, con la que se evalúa lo facturado.
-      anotar('Leyendo tu categoría y tus pagos...');
-      const pagos = await suya.pagos(carpeta, !!s.categoria);
-      if (cancelada) return;
-      s.categoria = pagos.datos.categoria_vigente ?? s.categoria;
-      s.actividad = pagos.actividad ?? s.actividad;
-      base = { ...conError(), pagos_arca: pagos.datos };
-
-      anotar('Leyendo tus comprobantes emitidos...');
-      const representados = await suya.abrirMisComprobantes();
-      s.nombre = representados.find((r) => r.cuit === s.cuit)?.nombre || s.nombre;
-      const { lista, avisos } = await suya.comprobantes(s.cuit, 'Emitidos');
-      avisos.push(...pagos.avisos);
-      anotar('Leyendo tus compras y gastos...');
-      let recibidos: Comprobante[] | null = null;
-      try {
-        const r = await suya.comprobantes(s.cuit, 'Recibidos');
-        recibidos = r.lista;
-        avisos.push(...r.avisos);
-      } catch (e) {
-        if (cancelada) return;
-        avisos.push(`No se pudieron leer los Recibidos (${errorDe(e)}): el gráfico muestra solo los ingresos.`);
-      }
-      if (cancelada) return;
-      const emitidos = await suya.periodos(s, lista, carpeta);
-      if (cancelada) return;
-
-      const f = calcularFacturacion(emitidos, recibidos);
-      const p = periodo12m();
-      base = {
-        ...base, nombre: s.nombre, categoria: s.categoria ?? null, ...f, ...evaluar(f.facturado_12m, f.series, s.categoria, topes, undefined, f.facturado_365d),
-        ultima_actualizacion: intento, estado_delegacion: 'activo', periodo: { desde: isoDia(p.desde), hasta: isoDia(p.hasta) },
-      };
-      for (const a of avisos) anotar(`⚠ ${a}`);
-      anotar('Listo.');
+      const r = await arca.comprobantes(s.cuit, 'Recibidos');
+      recibidos = r.lista;
+      avisos.push(...r.avisos);
     } catch (e) {
-      if (!cancelada) await suya.diagnostico(carpeta, 'diagnostico');
-      throw e;
+      if (cancelada()) return;
+      avisos.push(`No se pudieron leer los Recibidos (${errorDe(e)}): el gráfico muestra solo los ingresos.`);
     }
+    if (cancelada()) return;
+    const emitidos = await arca.periodos(perfil, lista, carpeta, periodos);
+    if (cancelada()) return;
+
+    const f = calcularFacturacion(emitidos, recibidos);
+    const p = periodo12m();
+    base = {
+      ...base, nombre: perfil.nombre, categoria: perfil.categoria ?? null, ...f, ...evaluar(f.facturado_12m, f.series, perfil.categoria, topes, undefined, f.facturado_365d),
+      ultima_actualizacion: intento, estado_delegacion: 'activo', periodo: { desde: isoDia(p.desde), hasta: isoDia(p.hasta) },
+    };
+    for (const a of avisos) anotar(`⚠ ${a}`);
+    s.arca = await arca.sesionAbierta();
   } catch (e) {
-    if (cancelada) return;
-    final = 'error';
-    lectura.error = errorDe(e);
-    if (base) base = { ...(base as MetricasCliente), error: lectura.error };
-    if (e instanceof ClaveRechazada) {
-      // La clave guardada dejó de servir: no se insiste con ella, para no bloquear la cuenta.
-      const previa = sesionActual();
-      if (previa?.cuit === s.cuit && previa.clave === s.clave) await guardarSesion({ ...previa, clave: null });
-    }
+    error = errorDe(e);
+    motivo = e instanceof ClaveRechazada ? 'clave' : e instanceof SesionVencida ? 'sesion' : undefined;
+    if (motivo) s.arca = null;
   } finally {
-    await suya?.cerrar();
-    await arca?.cerrar();
-    arca = null;
-    if (temporal) await rm(temporal, { recursive: true, force: true }).catch(() => undefined);
-    try {
-      if (adentro && base && !cancelada) await guardarSesion({ ...s, metricas: fusionar(s.metricas, base) });
-    } catch (e) {
-      final = 'error';
-      lectura.error = `No se pudieron guardar las métricas: ${errorDe(e)}`;
-    }
-    // Al final de todo: mientras diga «leyendo», no arranca otra.
-    lectura.estado = cancelada ? 'cancelada' : final;
+    await navegador?.cerrar();
+    s.chrome = null;
+    await rm(carpeta, { recursive: true, force: true }).catch(() => undefined);
   }
+  if (cancelada()) return;
+  if (base) {
+    if (error) base = { ...base, error };
+    const ipc = await ajusteIpc().catch(() => null);
+    s.resultado = { perfil, metricas: ponerAlDia(base, perfil, topes, ipc), ipc, tabla, periodos };
+  }
+  if (cancelada()) return;
+  s.lectura = { estado: error ? 'error' : 'lista', pasos, error, motivo };
 }

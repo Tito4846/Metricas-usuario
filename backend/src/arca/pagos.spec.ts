@@ -1,7 +1,8 @@
+import { unirPagos } from '@shared/unir-pagos';
 import { describe, expect, it } from 'vitest';
 import type { CategoriaArca, MetricasCliente } from '@shared/models';
 import { avancePagos, avisoPagos, desgloseDeuda, detalleCuota, deudaPorAnio, fechaPagos, hayPagos, mesesBaja, mesesDeuda, partesDeuda, periodosAdeudados, periodosBaja, tiposDeuda } from '../../../shared/src/pagos';
-import { actividadDe, categoriaDeJson, categoriaPorCuota, contarPeriodos, leerCcma, leerMonotributo, pagosVacios, periodoDe, unirPagos } from './pagos';
+import { actividadDe, categoriaDeJson, categoriaPorCuota, contarPeriodos, leerCcma, leerMonotributo, pagosVacios, periodoDe } from './pagos';
 
 const CAB = ['', 'Detalle', 'Período', 'Impuesto', 'Concepto', 'Subcpto', 'Descripción', 'Fecha Movimiento', 'Debe', 'Haber', 'Saldo'];
 /** Como las escribe CCMA: después de cada movimiento hay una fila oculta, y cada impuesto cierra con su saldo. */

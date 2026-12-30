@@ -2,13 +2,39 @@
 
 Ingresás con tu CUIT y clave fiscal, y la app lee de ARCA tus métricas de monotributo.
 
-- `npm install`: instala la app y el backend. Hace falta Google Chrome.
-- `npm start`: levanta las dos partes, la API (4010) y la web en http://localhost:4200. `ng serve` solo no alcanza: falta la API.
+- `npm install`: instala la app y el servidor. Hace falta Google Chrome.
+- `npm start`: levanta los dos en la PC, el servidor (4010) y la web en http://localhost:4200. `ng serve` solo no alcanza.
 - `npm run demo`: lo mismo en http://localhost:4201 contra un ARCA de mentira, con datos inventados.
-- `npm run celular`: deja que la app del celular use esta PC a distancia; muestra la dirección y el código que pide la app. Con `nuevo` al final, cambia el código.
 - `npm test` y `npm test --prefix backend`: pruebas.
 
-Si das permiso, tus datos quedan en `backend/data/perfil.json` (la clave, cifrada con tu usuario de Windows). Esa carpeta no se sube a git.
+## Cómo circulan los datos
+
+1. La app manda CUIT y clave por HTTPS. El servidor los usa en la memoria para entrar a ARCA y descarta la clave.
+2. Devuelve un JWT de 30 minutos. Con él la app consulta cómo va la lectura, recibe las métricas y puede actualizar sin la clave: el servidor conserva en la memoria la sesión de ARCA (cookies), no la clave.
+3. Si la persona da permiso, la clave y las métricas quedan en su celular, cifradas con el Keystore (`Cofre.java`). Si no, se pierden al cerrar la app.
+4. Al vencer el token se borra todo lo de esa visita. En el disco del servidor solo hay tablas públicas de ARCA e INDEC.
+
+## En la PC, con el celular en el mismo Wi-Fi
+
+1. `npm run apk`: genera `gestor-metricas.apk` con la dirección y el certificado de esta PC adentro.
+2. `npm run servidor`: abre el servidor por HTTPS (4443). Tiene que quedar abierto mientras se usa la app.
+
+Si el router le cambia la dirección a la PC, hay que repetir el paso 1 y reinstalar. Reservarle una dirección fija en el router lo evita.
+
+## Servidor en un hosting
+
+`Dockerfile` arma la imagen. Tiene que correr en **una sola instancia** (las visitas viven en su memoria), con 2 GB de RAM y HTTPS adelante.
+
+| Variable | Para qué |
+|---|---|
+| `JWT_SECRET` | Obligatoria: 32 caracteres al azar o más (`node -e "console.log(crypto.randomBytes(48).toString('base64url'))"`) |
+| `PORT` | Puerto; 4010 si no se indica |
+| `PROXIES` | Intermediarios adelante; 1 si no se indica. Si está mal, el límite por IP no sirve |
+| `MAX_LECTURAS` | Lecturas a la vez; 2 si no se indica |
+
+Control de salud: `GET /api/salud`.
+
+La dirección del servidor va en `src/app/core/servidor.ts`. Después: `ng build`, `npx cap sync android` y `gradlew assembleDebug`.
 
 ## GestorMetricas
 

@@ -12,7 +12,7 @@
       <span class="suave text-sm">{{ m()?.ultima_actualizacion ? 'Leído ' + hace(m()!.ultima_actualizacion) : 'Nunca leído' }}</span>
       <button type="button" class="btn btn-secundario" (click)="verMontos.set(true); dialogoMontos.showModal()"><app-icono nombre="capas" [tam]="15" /> Montos vigentes</button>
       <button type="button" class="btn btn-secundario" (click)="sesion.actualizar()" [disabled]="sesion.leyendo()"><app-icono nombre="repetir" [tam]="15" /> {{ sesion.leyendo() ? 'Leyendo ARCA…' : 'Actualizar' }}</button>
-      <button type="button" class="btn btn-fantasma" (click)="sesion.olvidar()" [disabled]="sesion.leyendo()">{{ c?.guardado ? 'Borrar mis datos' : 'Salir' }}</button>
+      <button type="button" class="btn btn-fantasma" (click)="sesion.olvidar()" [disabled]="sesion.leyendo()">{{ sesion.guardado() ? 'Borrar mis datos' : 'Salir' }}</button>
     </div>
   </section>
 

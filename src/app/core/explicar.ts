@@ -57,8 +57,8 @@ const TECNICO = /is not defined|undefined|null|cannot read|stack|\bat \w+ \(|loc
 export function explicar(error: unknown): Explicacion {
   if (error instanceof HttpErrorResponse && error.status === 0) {
     return {
-      titulo: 'Se perdió la conexión con la aplicación',
-      detalle: 'La aplicación se cerró o se está reiniciando. Esperá unos segundos y volvé a intentar.',
+      titulo: 'No se pudo conectar con el servidor',
+      detalle: 'Fijate que el servidor esté abierto en la PC y que estés en el mismo Wi-Fi, y volvé a intentar.',
     };
   }
   const texto = textoDe(error).trim();

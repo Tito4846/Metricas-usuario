@@ -1,7 +1,6 @@
 import type { AjusteIpc, Cliente, MetricasCliente } from '@shared/models';
 import { topeProyectado } from '@shared/topes';
 import { evaluar } from '../arca/fiscal';
-import { unirPagos } from '../arca/pagos';
 
 /** Lo que se muestra se recalcula siempre con la categoría, los topes y la inflación de hoy. */
 
@@ -17,14 +16,6 @@ export function sinLectura(c: Quien, topes: Record<string, number>, ahora = new 
     periodo: null, facturado_12m: null, facturado_365d: null, facturado_ultimo_mes: null, series: null, comprobantes: [], categoria: c.categoria ?? null,
     ...evaluar(null, null, c.categoria, topes, ahora),
   };
-}
-
-/** Si la lectura nueva falló, se conserva lo último que se leyó bien. */
-export function fusionar(previo: MetricasCliente | null, nuevo: MetricasCliente): MetricasCliente {
-  const pagos_arca = unirPagos(previo?.pagos_arca, nuevo.pagos_arca);
-  return nuevo.estado_delegacion === 'error' && previo
-    ? { ...previo, ultimo_intento: nuevo.ultimo_intento, estado_delegacion: 'error', error: nuevo.error, pagos_arca }
-    : { ...nuevo, pagos_arca };
 }
 
 export function ponerAlDia(m: MetricasCliente, c: Quien, topes: Record<string, number>, ipc: AjusteIpc | null, ahora = new Date()): MetricasCliente {

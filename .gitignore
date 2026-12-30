@@ -46,3 +46,6 @@ Thumbs.db
 # Backend: dependencias y datos personales (CUIT, clave cifrada, métricas). Nunca a git.
 /backend/node_modules
 /backend/data
+
+# El APK que genera «npm run apk».
+/gestor-metricas.apk
