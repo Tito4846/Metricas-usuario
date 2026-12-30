@@ -41,7 +41,7 @@ import { ars, ars2 } from '../../core/formato';
             <app-icono nombre="flecha" [tam]="18" />
             <div><small>En la {{ q.hasta.letra }}</small><b class="monto">{{ ars2(q.hasta.importe) }}</b></div>
           </div>
-          <p class="dif" [class.t-mal]="q.diferencia > 0" [class.t-ok]="q.diferencia < 0">Pagarías {{ ars2(abs(q.diferencia)) }} {{ q.diferencia < 0 ? 'menos' : 'más' }} por mes.</p>
+          <p class="dif" [class.t-mal]="q.diferencia > 0" [class.t-ok]="q.diferencia < 0">{{ q.diferencia ? 'Pagarías ' + ars2(abs(q.diferencia)) + (q.diferencia < 0 ? ' menos' : ' más') + ' por mes.' : 'Pagarías lo mismo.' }}</p>
         }
         <p class="nota">Cuenta {{ juntar(q.conceptos) }}, con los valores vigentes.
           @if (q.provincial) { Aparte pagás {{ ars2(q.provincial) }} de Ingresos Brutos u otros{{ q.motivo === 'igual' ? '' : ', que también puede cambiar' }}. }

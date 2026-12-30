@@ -1,6 +1,6 @@
 @let c = sesion.perfil();
 @let b = banda();
-<div class="banda" [class]="b.tono">
+<div class="banda">
   <div class="banda-ancho">
     <div class="banda-fila">
       <header class="banda-cab">
@@ -23,7 +23,7 @@
       <div>
         <p class="cifra-etiqueta">{{ b.etiqueta }}</p>
         <p class="cifra">{{ b.cifra }}</p>
-        @if (b.pie) { <p class="cifra-pie">{{ b.pie }}</p> }
+        @if (b.pie) { <p class="cifra-pie" [class]="b.tono ? 'chip ' + b.tono : ''">{{ b.pie }}</p> }
       </div>
       @if (seccion() === 'inicio' && sesion.tabla().length && m()?.facturado_12m != null) {
         <app-escalera [topes]="sesion.tabla()" [facturado]="m()!.facturado_12m!" [tuya]="m()!.categoria" />
@@ -104,13 +104,13 @@
                 </div>
               }
             </div>
-            <div class="g-meses" aria-hidden="true">@for (x of barras().meses; track x.clave) { <span>{{ x.mes.slice(0, 3) }}</span> }</div>
+            <div class="g-meses" aria-hidden="true">@for (x of barras().meses; track x.clave) { <span>{{ x.mes.slice(0, 1) }}<span [class.resto]="barras().meses.length > 6">{{ x.mes.slice(1, 3) }}</span></span> }</div>
           </div>
           @if (s.con_gastos) {
             <div class="g-leyenda"><span><i [style.background]="colores.emitida"></i>Emitida</span><span><i [style.background]="colores.actividad"></i>Gastos de la actividad</span><span><i [style.background]="colores.personal"></i>Gastos personales</span></div>
           }
           <app-valores-mensuales [meses]="mesesVista()" [conGastos]="s.con_gastos" [detalle]="detalleMensual()" />
-          <p class="campo-etiqueta mt-2 mb-2">Contar cada comprobante<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaDevengada" [title]="ayudaDevengada">i</span></p>
+          <p class="campo-etiqueta mt-3 mb-2">Contar cada comprobante<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaDevengada" [title]="ayudaDevengada">i</span></p>
           <div class="seg" role="group" aria-label="Contar cada comprobante">
             <button type="button" [attr.aria-pressed]="vista() === 'por_fecha'" (click)="elegirVista('por_fecha')">Por fecha</button>
             <button type="button" [attr.aria-pressed]="vista() === 'devengada'" [disabled]="!hayDevengada()" (click)="elegirVista('devengada')">Devengada</button>

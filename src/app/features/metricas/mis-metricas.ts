@@ -92,7 +92,7 @@ export class MisMetricas {
     return p && hayPagos(p) ? avisoPagos(p) : null;
   });
   protected readonly debe = computed(() => !!this.avisoDePagos() && this.avisoDePagos()!.tono !== 'ok');
-  /** La cifra de cada sección. El color dice cómo está eso que se mide; sin datos recientes, ninguno. */
+  /** La cifra de cada sección. El color de la etiqueta dice cómo está; sin datos recientes, ninguno. */
   protected readonly banda = computed<{ tono: 'ok' | 'ambar' | 'mal' | ''; etiqueta: string; cifra: string; pie: string }>(() => {
     const m = this.m();
     const f12 = m?.facturado_12m;

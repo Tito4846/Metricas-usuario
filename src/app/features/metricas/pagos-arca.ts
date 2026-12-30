@@ -10,7 +10,6 @@ import { ars2 } from '../../core/formato';
   imports: [Icono],
   host: { class: 'columnas' },
   styles: `
-    .riesgo { margin-top: 1.1rem; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 650; }
     .p-tabla { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
     .p-tabla :is(th, td) { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--color-linea); text-align: right; white-space: nowrap; }
     .p-tabla th { font-weight: 650; color: var(--color-suave); }
@@ -22,7 +21,7 @@ import { ars2 } from '../../core/formato';
     .d-anio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; margin-top: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 12px; background: var(--color-superficie-2); font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .d-anio small { flex: 1; font-size: 0.84rem; font-weight: 400; color: var(--color-tenue); }
     .d-mes { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.2rem 0.8rem; padding: 0.9rem 0.2rem; border-bottom: 1px solid var(--color-linea); cursor: pointer; }
-    .d-mes input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--color-tinta); }
+    .d-mes input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--color-marca); }
     .d-mes b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .d-mes em { display: block; font-size: 0.84rem; font-style: normal; color: var(--color-tenue); }
     .d-mes small { grid-column: 2 / -1; font-size: 0.84rem; color: var(--color-suave); }
@@ -35,9 +34,8 @@ import { ars2 } from '../../core/formato';
     @let p = pagos();
     @if (visible()) {
       <article class="card">
-        <div class="cab-chip"><h2 class="titulo">Deuda</h2><span class="chip" [class]="aviso().tono">{{ aviso().texto }}</span></div>
-        <p class="riesgo">Riesgo de baja automática<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaRiesgo" [title]="ayudaRiesgo">i</span></p>
-        <div class="barra" role="progressbar" aria-label="Riesgo de baja automática: períodos adeudados consecutivos" aria-valuemin="0" aria-valuemax="10" [attr.aria-valuenow]="limitar(consecutivos())">
+        <h2 class="titulo">Riesgo de baja automática<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaRiesgo" [title]="ayudaRiesgo">i</span></h2>
+        <div class="barra mt-4" role="progressbar" aria-label="Riesgo de baja automática: períodos adeudados consecutivos" aria-valuemin="0" aria-valuemax="10" [attr.aria-valuenow]="limitar(consecutivos())">
           <i [class]="aviso().tono" [style.width.%]="avance()"></i>
         </div>
         <div class="escala" aria-hidden="true"><span>0</span><span>10 períodos: baja</span></div>

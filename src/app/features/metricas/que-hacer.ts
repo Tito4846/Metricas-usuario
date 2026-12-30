@@ -16,7 +16,7 @@ const CHIP = { urgente: 'mal', pronto: 'ambar', seguir: '', al_dia: 'ok', sin_da
     li:first-child { border-top: 0; }
     li:last-child { padding-bottom: 0; }
     li app-icono { margin-top: 0.05rem; color: var(--color-suave); }
-    li.mal app-icono { color: var(--color-error); } li.ambar app-icono { color: #b87410; } li.ok app-icono { color: var(--color-ok); }
+    li.mal app-icono { color: var(--color-error); } li.ambar app-icono { color: var(--color-ambar-vivo); } li.ok app-icono { color: var(--color-ok); }
     b { display: block; line-height: 1.35; }
     li span { display: block; margin-top: 0.15rem; font-size: 0.92rem; line-height: 1.45; color: var(--color-suave); }
   `,

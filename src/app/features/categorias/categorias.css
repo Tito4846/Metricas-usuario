@@ -9,7 +9,7 @@
 .lista summary span { flex: 1; }
 .lista summary small { display: block; font-size: 0.84rem; color: var(--color-suave); }
 .lista .letra { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 12px; background: var(--color-fondo); font: 800 1.15rem/1 var(--font-titulo); }
-.lista summary:has(small) .letra { background: var(--color-tinta); color: #fff; }
+.lista summary:has(small) .letra { background: var(--color-marca); color: #fff; }
 .lista summary app-icono { color: var(--color-tenue); transition: transform 0.15s; }
 .lista [open] summary app-icono { transform: rotate(180deg); }
 .lista .datos { margin: 0 0 1rem; padding: 0.2rem 1rem; border-radius: 14px; background: var(--color-superficie-2); }

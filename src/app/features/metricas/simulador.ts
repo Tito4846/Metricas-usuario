@@ -20,9 +20,9 @@ const CIFRAS = 12;
     .monto-campo .input::placeholder { font-size: 1.1rem; font-weight: 500; letter-spacing: 0; }
     .rapidos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.6rem; }
     .rapidos button { min-height: 2.75rem; border: 1.5px solid var(--color-borde); border-radius: 12px; background: #fff; color: var(--color-suave); font: 600 0.9rem/1 var(--font-sans); cursor: pointer; }
-    .rapidos button[aria-pressed='true'] { border-color: var(--color-tinta); background: var(--color-tinta); color: #fff; }
+    .rapidos button[aria-pressed='true'] { border-color: var(--color-marca); background: var(--color-marca); color: #fff; }
     .habitual { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.9rem 0 0.2rem; font-size: 0.92rem; color: var(--color-suave); cursor: pointer; }
-    .habitual input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--color-tinta); }
+    .habitual input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--color-marca); }
     .res { display: flex; gap: 0.8rem; margin-top: 0.9rem; padding: 1rem; border-radius: 14px; background: var(--color-ok-suave); }
     .res app-icono { color: var(--color-ok); }
     .res.ambar { background: var(--color-ambar-suave); } .res.ambar app-icono { color: var(--color-ambar); }

@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 /** «24,7 M», «850 mil». */
 export const corto = (n: number) =>
-  n >= 1e6 ? `${(n / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 })} M` : n >= 1000 ? `${Math.round(n / 1000).toLocaleString('es-AR')} mil` : String(Math.round(n));
+  n >= 1e6 ? `${(n / 1e6).toLocaleString('es-AR', { maximumFractionDigits: n < 1e7 ? 2 : 1 })} M` : n >= 1000 ? `${Math.round(n / 1000).toLocaleString('es-AR')} mil` : String(Math.round(n));
 
 /**
  * Las categorías como escalones, con la altura de su tope a escala, y hasta dónde llega lo facturado.
