@@ -1,5 +1,5 @@
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
-import { AvisosService } from '../core/services/avisos.service';
+import { AvisosService } from '../core/avisos.service';
 
 /** La pregunta de confirmación, con el estilo de la app en lugar del cartel del navegador. */
 @Component({

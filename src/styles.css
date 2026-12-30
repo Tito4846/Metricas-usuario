@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../src");
 
 /* ===========================================================================
    Gestor de Métricas · sistema de diseño

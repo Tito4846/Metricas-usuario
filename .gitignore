@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Backend: dependencias y datos personales (CUIT, clave cifrada, métricas). Nunca a git.
+/backend/node_modules
+/backend/data

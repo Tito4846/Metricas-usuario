@@ -1,22 +1,54 @@
 <div class="app">
   <header class="cabecera">
-    <a class="marca" routerLink="/" aria-label="Gestor de Métricas, ir al inicio">
-      <span class="marca-logo">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 3v18h18" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />
-        </svg>
-      </span>
-      <span class="marca-titulo">{{ titulo }}</span>
-    </a>
+    <span class="marca">
+      <span class="marca-logo"><app-icono nombre="grafico" [tam]="18" [trazo]="2.4" /></span>
+      <h1 class="marca-titulo">{{ titulo }}</h1>
+    </span>
   </header>
 
   <main class="pagina">
-    <div class="encabezado">
-      <h1>{{ titulo }}</h1>
-    </div>
-    <section class="card vacio">
-      <strong>Todavía no hay nada por acá</strong>
-    </section>
-    <router-outlet />
+    @if (vinculando()) {
+      <app-vincular (listo)="vinculado()" />
+    } @else {
+    @if (sesion.sinConexion(); as motivo) {
+      <div class="alerta alerta-error" role="alert">
+        <div class="flex-1"><strong>{{ enCelular ? 'No se pudo conectar con tu PC.' : 'No responde el lector de ARCA.' }}</strong> {{ motivo }}</div>
+        <button type="button" class="btn btn-secundario btn-sm" (click)="sesion.iniciar()">Reintentar</button>
+        @if (enCelular) { <button type="button" class="btn btn-fantasma btn-sm" (click)="vinculando.set(true)">Cambiar conexión</button> }
+      </div>
+    }
+    @if (sesion.estado()) {
+      @if (sesion.leyendo()) { <app-leyendo class="mx-auto block w-full max-w-[34rem]" /> }
+      @if (pideClave()) { <app-ingreso /> }
+      @if (sesion.metricas()) { <app-mis-metricas /> }
+      @else if (sesion.perfil()?.tieneClave && !sesion.leyendo()) {
+        <section class="card vacio">
+          <strong>Todavía no hay métricas</strong>
+          <span>{{ sesion.lectura()?.error ?? 'La lectura no llegó a terminar.' }}</span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-primario" (click)="sesion.actualizar()">Leer ARCA</button>
+            <button type="button" class="btn btn-fantasma" (click)="sesion.olvidar()">{{ sesion.perfil()!.guardado ? 'Borrar mis datos' : 'Salir' }}</button>
+          </div>
+        </section>
+      }
+    } @else if (!sesion.sinConexion()) {
+      <section class="card vacio" role="status"><span>{{ enCelular ? 'Conectando con tu PC…' : 'Abriendo…' }}</span></section>
+    }
+    }
   </main>
+</div>
+
+<app-confirmacion />
+<app-ayuda />
+
+<div class="toasts" aria-live="polite">
+  @for (a of avisos.lista(); track a.id) {
+    <div class="toast" [class.toast-ok]="a.nivel === 'ok'" [class.toast-error]="a.nivel === 'error'" [class.toast-alerta]="a.nivel === 'alerta'" [attr.role]="a.nivel === 'error' ? 'alert' : 'status'">
+      <div class="min-w-0 flex-1">
+        <strong>{{ a.titulo }}</strong>
+        @for (l of a.lineas; track $index) { <p>{{ l }}</p> }
+      </div>
+      <button type="button" class="btn-icono btn-icono-sm" (click)="avisos.cerrar(a.id)" aria-label="Cerrar aviso"><app-icono nombre="cerrar" [tam]="15" /></button>
+    </div>
+  }
 </div>

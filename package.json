@@ -3,10 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "concurrently -k -n api,web -c cyan,magenta \"npm start --prefix backend\" \"ng serve\"",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "postinstall": "npm install --prefix backend",
+    "celular": "npm run celular --prefix backend --",
+    "demo": "concurrently -k -n api,web -c cyan,magenta \"npm run demo --prefix backend\" \"ng serve --port 4201 --proxy-config proxy.demo.json\""
   },
   "private": true,
   "packageManager": "npm@11.19.1",

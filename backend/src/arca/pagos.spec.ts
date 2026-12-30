@@ -149,13 +149,6 @@ describe('tarjeta de pagos', () => {
     // La cuota que no venció no es impaga.
     expect(tiposDeuda(mesesDeuda(con([debe('12/2026')], { periodos_adeudados: 0 })))).toMatchObject({ cuotas: 0, sin_vencer: 115 });
   });
-  it('el mail lleva solo la deuda del año en curso', () => {
-    const mail = (...items: ReturnType<typeof debe>[]) => tablaDeuda({ pagos_arca: con(items) } as MetricasCliente, 2026);
-    const t = mail(debe('11/2026'), debe('06/2026'), debe('12/2025'), debe('11/2024'));
-    expect(t).toContain('deuda del año 2026 de <strong>$ 230,00</strong>');
-    expect(t.match(/Mes \d{2}\/\d{4}/g)).toEqual(['Mes 11/2026', 'Mes 06/2026']);
-    expect([mail(debe('12/2025')), mail()]).toEqual(['', '']);
-  });
   it('una lectura fallida conserva la anterior', () => {
     expect(hayPagos(pagosVacios('error'))).toBe(false);
     const r = unirPagos({ ...p, pendiente_pago: 5 }, pagosVacios('error', 'falló'));

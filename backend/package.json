@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/main.ts",
+    "celular": "tsx src/celular.ts",
     "demo": "tsx pruebas/demo.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

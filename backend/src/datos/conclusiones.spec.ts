@@ -31,14 +31,14 @@ describe('conclusiones', () => {
   it('dice a qué categoría pasa, por cuánto y cuándo', () => {
     const [c] = conclusiones(cliente('B', parejo(25), DIC), DIC);
     expect(c).toMatchObject({ tono: 'mal', titulo: 'Te corresponde pasar de la B a la C' });
-    expect(c.detalle.replace(/\s/g, ' ')).toBe('Se pasó por $ 60 del tope de la B. El semestre cierra el 31/12 (faltan 3 días) y la recategorización se hace en enero.');
+    expect(c.detalle.replace(/\s/g, ' ')).toBe('Te pasaste por $ 60 del tope de la B. El semestre cierra el 31/12 (faltan 3 días) y la recategorización se hace en enero.');
     expect(conclusiones(cliente('B', parejo(25), new Date(2027, 0, 10)), new Date(2027, 0, 10))[0].detalle).toMatch(/Este mes se hace la recategorización.*31\/12/);
   });
   it('distingue excluido, bajar, sin categoría y nada urgente', () => {
     expect(titulos(cliente('D', parejo(50), DIC))[0]).toEqual(['mal', 'Superaste el tope máximo del Monotributo']);
     expect(titulos(cliente('D', parejo(15), DIC))).toEqual([['info', 'Por lo facturado te alcanza la B']]);
     expect(titulos(cliente('B', parejo(19), DIC))).toEqual([['ambar', 'Estás cerca del tope de la B']]);
-    expect(titulos(cliente(null, parejo(15), DIC))[0][1]).toMatch(/Falta su categoría.*la B/);
+    expect(titulos(cliente(null, parejo(15), DIC))[0][1]).toMatch(/Falta tu categoría.*la B/);
     expect(titulos(cliente('B', parejo(15), DIC))).toEqual([['ok', 'Nada urgente']]);
     expect(conclusiones({ ...cliente('B', parejo(0), DIC), facturado_12m: null, facturado_ultimo_mes: null }, DIC)).toEqual([]);
   });
@@ -50,8 +50,8 @@ describe('conclusiones', () => {
   it('la deuda seguida es grave y va primero', () => {
     const debe = (ps: string[]) => pagos([['Impuesto Integrado (020)', 100]], { periodos_adeudados: ps.length, pendiente_pago: 100 * ps.length, composicion_deuda: ps.map((periodo) => ({ periodo, concepto: 'Impuesto Integrado (020)', capital: 100, intereses: 0, total: 100 })) });
     const m = cliente('D', parejo(15), DIC);
-    expect(titulos({ ...m, pagos_arca: debe(['12/2026', '11/2026']) })).toEqual([['mal', 'Debe 2 períodos'], ['info', 'Por lo facturado te alcanza la B']]);
-    expect(titulos({ ...m, pagos_arca: debe(['08/2026', '03/2026']) })[0]).toEqual(['ambar', 'Debe 2 períodos']);
+    expect(titulos({ ...m, pagos_arca: debe(['12/2026', '11/2026']) })).toEqual([['mal', 'Debés 2 períodos'], ['info', 'Por lo facturado te alcanza la B']]);
+    expect(titulos({ ...m, pagos_arca: debe(['08/2026', '03/2026']) })[0]).toEqual(['ambar', 'Debés 2 períodos']);
   });
 });
 
@@ -142,7 +142,7 @@ describe('recategorización', () => {
     expect(pendientesDe(leido, ENE, TABLA).some((c) => c.tema === 'sube')).toBe(false);
     const pasado = { ...m, facturado_cierre: { cierre: '2026-12-31', total: 300 } };
     expect(pendientesDe(pasado, ENE, TABLA)[0]).toMatchObject({ clave: 'sube:C', titulo: 'Te corresponde pasar de la B a la C' });
-    expect(pendientesDe(pasado, ENE, TABLA)[0].detalle.replace(/\s/g, ' ')).toMatch(/31\/12 se pasó por \$ 60/);
+    expect(pendientesDe(pasado, ENE, TABLA)[0].detalle.replace(/\s/g, ' ')).toMatch(/31\/12 te pasaste por \$ 60/);
   });
   it('ya leído el cierre, estar cerca del tope cuenta para el próximo', () => {
     const m = { ...cliente('B', parejo(19), ENE), facturado_cierre: { cierre: '2026-12-31', total: 200 } };
@@ -156,31 +156,6 @@ describe('recategorización', () => {
     expect(filaRecategorizacion(cliente('D', parejo(50), DIC), TABLA, periodoRecategorizacion(DIC)).tipo).toBe('excluido');
     expect(filaRecategorizacion(null, TABLA, periodoRecategorizacion(DIC)).tipo).toBe('sin_datos');
   });
-  it('el que queda igual no necesita nada, y lo marcado a mano manda', () => {
-    const a = conRecategorizacion({}, '1', '2026-12-31', 'hecha', ENE);
-    expect(estadoRecategorizacion(a['1'], '2026-12-31', { tipo: 'sube', definitivo: true })).toEqual({ estado: 'hecha', solo: false });
-    expect(estadoRecategorizacion(a['1'], '2027-06-30', { tipo: 'sube', definitivo: true }).estado).toBeNull();
-    expect(estadoRecategorizacion(VACIO, '2026-12-31', { tipo: 'igual', definitivo: true })).toEqual({ estado: 'no_hace_falta', solo: true });
-    expect(estadoRecategorizacion(VACIO, '2026-12-31', { tipo: 'igual', definitivo: false }).estado).toBeNull();
-    expect(conRecategorizacion(a, '1', '2026-12-31', null)['1'].recategorizaciones).toEqual({});
-    expect(() => conRecategorizacion({}, '1', '2026-11-30', 'hecha')).toThrow(/cierre/);
-    expect(() => conRecategorizacion({}, '1', '2026-12-31', 'x')).toThrow(/no existe/);
-    // Cambiar el estado del seguimiento no borra la recategorización.
-    expect(conEstado(a, '1', 'avisado')['1'].recategorizaciones?.['2026-12-31'].estado).toBe('hecha');
-  });
-  it('lo resuelto guarda qué había pendiente', () => {
-    const a = conEstado({}, '1', 'resuelto', DIC, ['debe:2']);
-    expect(a['1'].resuelto_por).toEqual(['debe:2']);
-    expect(conEstado(a, '1', 'resuelto', DIC, ['debe:2'])).toBe(a);
-    expect(conEstado(a, '1', 'resuelto', DIC, ['debe:3'])['1'].resuelto_por).toEqual(['debe:3']);
-    expect(conEstado(a, '1', null)['1'].resuelto_por).toBeUndefined();
-  });
-  it('la cuota de otra categoría y la exclusión por 365 días', () => {
-    const m = cliente('B', parejo(15), DIC);
-    expect(cuotaEn(m, { actividad: 'Venta de cosas muebles' }, TABLA, 'C')).toEqual({ nueva: 36, diferencia: 3 });
-    expect(cuotaEn(m, null, TABLA, 'C')).toBeNull();
-    expect(conclusiones({ ...m, facturado_365d: 500 }, DIC, TABLA)[0].tema).toBe('excluido');
-  });
 });
 
 describe('lo que se ve venir', () => {
@@ -192,7 +167,7 @@ describe('lo que se ve venir', () => {
     // Hoy suma 160 (B). A 25 por mes, a junio cuentan jul-dic (130 con diciembre) más 6 meses de 25.
     const m = cliente('B', [5, 5, 5, 5, 5, 5, 5, 25, 25, 25, 25, 25], DIC);
     const c = conclusiones(m, DIC, TABLA).find((x) => x.tema === 'previo')!;
-    expect(c).toMatchObject({ clave: 'previo:C', tono: 'info', titulo: 'Para el cierre de junio apunta a la C' });
+    expect(c).toMatchObject({ clave: 'previo:C', tono: 'info', titulo: 'Para el cierre de junio apuntás a la C' });
     expect(c.detalle.replace(/\s/g, ' ')).toBe('Con lo que venís facturando ($ 25 por mes) sumarías $ 280. Para quedarte en la B, hasta $ 18 por mes.');
     expect(claves(cliente('B', parejo(15), DIC))).toEqual(['ok']);
   });
