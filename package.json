@@ -24,6 +24,8 @@
     "@capacitor/android": "^9.2.1",
     "@capacitor/cli": "^9.2.1",
     "@capacitor/core": "^9.2.1",
+    "@fontsource-variable/red-hat-display": "^6.0.1",
+    "@fontsource-variable/red-hat-text": "^6.0.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
