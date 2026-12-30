@@ -1,10 +1,12 @@
+@import "tailwindcss";
+
 /* ===========================================================================
    Gestor de Métricas · sistema de diseño
    Base visual tomada de Reportes Monotributo (colores, barra, botones,
    tarjetas, campos, tablas, avisos y diálogos).
    =========================================================================== */
 
-:root {
+@theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 
@@ -85,7 +87,6 @@ app-root { display: block; zoom: var(--escala); }
 }
 
 h1, h2, h3, h4, p { margin: 0; }
-svg { display: block; }
 
 a { color: var(--color-marca-texto); }
 
@@ -840,3 +841,9 @@ button.fila:hover, a.fila:hover { background: var(--color-superficie-2); border-
   color: var(--color-marca);
   margin-bottom: 0.25rem;
 }
+
+/* Ventana de «Montos vigentes» */
+dialog.vista-modal { width: min(1100px, calc(var(--ancho) - 4rem)); max-width: none; height: calc(var(--alto) - 2.5rem); max-height: none; border-radius: 14px; }
+/* Montos vigentes: angosta, lo justo para la tabla, y tan alta como haga falta. */
+dialog.montos-modal { width: min(1240px, calc(var(--ancho) - 2rem)); height: fit-content; max-height: calc(var(--alto) - 1.5rem); }
+dialog.vista-modal[open] { display: flex; flex-direction: column; }

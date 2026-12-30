@@ -1,0 +1,84 @@
+<app-encabezado titulo="Montos y categorías vigentes" [bajada]="bajada()">
+  <a class="btn btn-secundario" href="https://www.afip.gob.ar/monotributo/categorias.asp" target="_blank" rel="noopener noreferrer"><app-icono nombre="externo" [tam]="15" /> Ver en ARCA</a>
+  <button type="button" class="btn btn-secundario" (click)="cargar(true)" [disabled]="cargando()"><app-icono nombre="repetir" [tam]="15" /> {{ cargando() ? 'Consultando…' : 'Actualizar' }}</button>
+  @if (enVentana()) { <button type="button" class="btn-icono" (click)="cerrar.emit()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="18" /></button> }
+</app-encabezado>
+
+@if (error() || datos()?.error; as e) {
+  <div class="alerta alerta-error mb-4" role="alert">
+    <div><strong>No se pudo actualizar desde ARCA.</strong> {{ e }} @if (datos()) { Se muestran los últimos valores leídos. }</div>
+  </div>
+}
+
+@if (datos(); as d) {
+  <section class="tarjeta-cat">
+    @if (!enVentana()) { <div class="cabeza">
+      <h2>{{ d.vigenteDesde ? 'Valores de aplicación desde el ' + d.vigenteDesde : 'Valores vigentes' }}</h2>
+      <span>Consultado en ARCA: {{ fecha(d.consultada) }}</span>
+    </div> }
+    <div class="desliza" tabindex="0" role="region" aria-label="Tabla de categorías del Monotributo">
+      <table>
+        <caption>Cuadro de categorías y valores del monotributo</caption>
+        <thead>
+          <tr>
+            <th rowspan="2" scope="col" class="letra">Categ.</th>
+            <th rowspan="2" scope="col">Ingresos brutos</th>
+            <th rowspan="2" scope="col">Sup. afectada (**)</th>
+            <th rowspan="2" scope="col">Energía eléctrica consumida anualmente</th>
+            <th rowspan="2" scope="col">Alquileres devengados anualmente</th>
+            <th rowspan="2" scope="col">Precio unitario máximo para venta de cosas muebles</th>
+            <th colspan="2" scope="colgroup">Impuesto integrado (*)</th>
+            <th rowspan="2" scope="col">Aportes al SIPA (***) (****)</th>
+            <th rowspan="2" scope="col">Aportes Obra Social (***)</th>
+            <th colspan="2" scope="colgroup">Total</th>
+          </tr>
+          <tr>
+            <th scope="col">Locaciones y prestaciones de servicios</th><th scope="col">Venta de cosas muebles</th>
+            <th scope="col">Locaciones y prestaciones de servicios</th><th scope="col">Venta de cosas muebles</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of d.categorias; track c.letra) {
+            <tr>
+              <th scope="row" class="letra">{{ c.letra }}</th>
+              <td>{{ ars(c.ingresosBrutos) }}</td>
+              <td class="sup">{{ c.superficie }}</td>
+              <td>{{ c.energia }}</td>
+              <td>{{ ars(c.alquileres) }}</td>
+              <td>{{ ars(c.precioUnitario) }}</td>
+              <td>{{ ars(c.impuestoServicios) }}</td>
+              <td>{{ ars(c.impuestoBienes) }}</td>
+              <td>{{ ars(c.sipa) }}</td>
+              <td>{{ ars(c.obraSocial) }}</td>
+              <td class="total">{{ ars(c.totalServicios) }}</td>
+              <td class="total">{{ ars(c.totalBienes) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (d.referencias.length) {
+      <details class="referencias" [open]="!enVentana()">
+        <summary><app-icono nombre="derecha" [tam]="14" /> Referencias <span>Qué significan (*) (**) (***) (****)</span></summary>
+        <div class="notas">
+          @for (n of notas(); track $index) {
+            <div class="nota">
+              @for (r of n; track $index) {
+                <p>@for (p of r.partes; track $index) {@if (p.enlace) {<a [href]="p.enlace" target="_blank" rel="noopener noreferrer">{{ p.texto }}</a>} @else {<span>{{ p.texto }}</span>}}</p>
+                @if (r.items.length) {
+                  <ul>
+                    @for (i of r.items; track $index) { <li>{{ i }}</li> }
+                  </ul>
+                }
+              }
+            </div>
+          }
+        </div>
+      </details>
+    } @else {
+      <p class="pie">No se encontraron las referencias (*) en la página: miralas con «Ver en ARCA».</p>
+    }
+  </section>
+} @else if (cargando()) {
+  <p class="suave py-10 text-center">Consultando ARCA…</p>
+}

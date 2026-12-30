@@ -1,0 +1,19 @@
+/* Un enlace que abre una ventana con una tabla: «Comparar tablas de categorías» y «Ver valores mensuales». */
+:host { display: block; margin-top: 12px; }
+.enlace { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--color-marca); cursor: pointer; }
+.enlace:hover { text-decoration: underline; }
+.enlace:focus-visible { outline: 2px solid var(--color-marca); outline-offset: 2px; border-radius: 4px; }
+dialog.modal[open] { display: flex; flex-direction: column; overflow: hidden; }
+.dialogo-cuerpo { gap: 14px; min-height: 0; }
+.copiar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; line-height: 1.5; color: #6b6f78; }
+.copiar span { flex: 1 1 240px; }
+.marco { flex: none; overflow-x: auto; border: 1px solid #e0e2e8; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; color: #2d2f36; }
+th, td { padding: 8px 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+thead th { background: #f7f8fa; border-bottom: 1px solid #e0e2e8; font-weight: 700; vertical-align: top; }
+thead small { display: block; font-size: 12px; font-weight: 400; color: #6b6f78; }
+th:first-child { text-align: center; }
+tbody tr:nth-child(even) { background: #f3f4f6; }
+.nota { margin: 0; font-size: 13px; line-height: 1.5; text-align: center; color: #6b6f78; }
+@media (max-width: 480px) { th, td { padding: 8px 4px; } table { font-size: 12px; } thead small { font-size: 11px; white-space: normal; } }
+tfoot th, tfoot td { border-top: 1px solid #e0e2e8; background: #f7f8fa; font-weight: 700; }

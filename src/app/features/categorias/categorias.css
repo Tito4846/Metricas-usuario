@@ -1,0 +1,60 @@
+:host { display: block; }
+.tarjeta-cat { margin-top: 16px; background: #fff; border: 1px solid var(--color-borde); border-radius: var(--radio); overflow: hidden; }
+.cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 16px 20px; }
+.cabeza h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.cabeza span, .pie { font-size: 12.5px; color: var(--color-tenue); }
+.pie { margin: 0; padding: 12px 20px; }
+.desliza { overflow-x: auto; }
+.desliza:focus-visible { outline: 2px solid var(--color-marca); outline-offset: -2px; }
+/* Mismo aspecto que el cuadro de la página de ARCA. */
+table { width: 100%; border-collapse: separate; border-spacing: 0; border-left: 1px solid #ddd; font-size: 14px; line-height: 1.5; color: #333; }
+caption { padding: 4px 20px 14px; text-align: left; font-size: 16px; color: #333; }
+th, td { padding: 8px 9px; text-align: center; border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+thead th { background: #242c4f; color: #fff; font-weight: 700; vertical-align: bottom; border-color: #fff; }
+tbody th, tbody td { height: 60px; vertical-align: top; white-space: nowrap; background: #fff; }
+tbody tr:nth-child(odd) > * { background: #f4f4f4; }
+/* En una notebook entra entero, sin desplazarlo de costado. */
+@media (max-width: 1400px) {
+  table { font-size: 12.5px; }
+  th, td { padding: 7px 5px; }
+  tbody th, tbody td { height: 46px; }
+}
+tbody .sup { min-width: 96px; white-space: normal; }
+/* La letra queda a la vista al desplazar la tabla de costado. */
+.letra { position: sticky; left: 0; z-index: 1; font-weight: 700; }
+.volver { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13.5px; font-weight: 600; color: #2c4f8a; text-decoration: none; }
+.volver:hover { text-decoration: underline; }
+.referencias { border-top: 1px solid #e6e8ed; font-size: 12.5px; line-height: 1.5; color: #475569; }
+.referencias summary { display: flex; align-items: center; gap: 8px; padding: 11px 18px; font-size: 13px; font-weight: 600; color: #242c4f; cursor: pointer; list-style: none; }
+.referencias summary::-webkit-details-marker { display: none; }
+.referencias summary:hover { background: #f8fafc; }
+.referencias summary:focus-visible { outline: 2px solid var(--color-marca); outline-offset: -2px; }
+.referencias summary span { font-weight: 400; color: #64748b; }
+.referencias summary app-icono { transition: transform .15s; }
+.referencias[open] summary app-icono { transform: rotate(90deg); }
+.notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 28px; padding: 4px 18px 18px; }
+.nota p { margin: 0 0 5px; }
+.nota ul { margin: 0 0 5px; padding-left: 18px; list-style: disc; }
+.nota li { margin: 3px 0; }
+.nota > p:first-child { font-weight: 600; color: #334155; }
+.nota a { text-decoration: underline; }
+
+/* En la ventana la tabla entra entera y con aire: los renglones se reparten el alto de la pantalla. */
+:host(.ventana) .tarjeta-cat { margin-top: 14px; border-radius: 10px; }
+:host(.ventana) caption { display: none; }
+:host(.ventana) .desliza { overflow: visible; }
+:host(.ventana) table { border-left: 0; font-size: clamp(11.5px, .88vw, 12.5px); line-height: 1.3; font-variant-numeric: tabular-nums; }
+:host(.ventana) :is(th, td) { padding: 4px 6px; border-right-color: #eceef2; border-bottom-color: #eceef2; }
+:host(.ventana) tr > :last-child { border-right: 0; }
+:host(.ventana) tbody tr:last-child > * { border-bottom: 0; }
+:host(.ventana) thead th { padding: 8px; font-size: .92em; font-weight: 600; vertical-align: middle; border-color: rgb(255 255 255 / .22); }
+:host(.ventana) tbody :is(th, td) { height: clamp(27px, 5.6vh, 54px); vertical-align: middle; }
+:host(.ventana) tbody tr:nth-child(odd) > * { background: #f7f8fa; }
+:host(.ventana) tbody tr:hover > * { background: #eaf0f9; }
+:host(.ventana) .letra { position: static; }
+:host(.ventana) tbody .letra { font-size: 1.1em; color: #242c4f; }
+:host(.ventana) tbody .total { font-weight: 600; color: #0f172a; }
+:host(.ventana) tbody .sup { min-width: 0; white-space: nowrap; }
+:host(.ventana) ::ng-deep .encabezado { align-items: center; }
+:host(.ventana) ::ng-deep .encabezado h1 { font-size: 1.3rem; }
+:host(.ventana) ::ng-deep .encabezado p { margin-top: .15rem; font-size: .84rem; }

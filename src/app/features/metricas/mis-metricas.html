@@ -1,0 +1,163 @@
+<div class="m-ficha">
+@let c = sesion.perfil();
+<div class="flex flex-col gap-4">
+  <section class="m-card flex flex-wrap items-center gap-4">
+    <app-avatar [nombre]="c?.nombre || 'Yo'" tam="lg" />
+    <div class="min-w-0 flex-1">
+      <h1 class="m-0 text-xl font-bold text-[#1f2128]">{{ c?.nombre || 'Mis métricas' }}</h1>
+      <p class="m-0 mt-1 text-sm text-[#4b4f58]">CUIT {{ (c?.cuit ?? '') | cuit }}@if (c?.categoria) {<span> · {{ c! | categoria }}</span>}</p>
+      @if (c?.categoria && m()?.tope_actual; as tope) { <p class="m-0 mt-1 text-sm text-[#4b4f58]">Límite cat. {{ c!.categoria }} <b class="text-[#1f2128]">{{ ars2(tope) }}</b></p> }
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="suave text-sm">{{ m()?.ultima_actualizacion ? 'Leído ' + hace(m()!.ultima_actualizacion) : 'Nunca leído' }}</span>
+      <button type="button" class="btn btn-secundario" (click)="verMontos.set(true); dialogoMontos.showModal()"><app-icono nombre="capas" [tam]="15" /> Montos vigentes</button>
+      <button type="button" class="btn btn-secundario" (click)="sesion.actualizar()" [disabled]="sesion.leyendo()"><app-icono nombre="repetir" [tam]="15" /> {{ sesion.leyendo() ? 'Leyendo ARCA…' : 'Actualizar' }}</button>
+      <button type="button" class="btn btn-fantasma" (click)="sesion.olvidar()" [disabled]="sesion.leyendo()">{{ c?.guardado ? 'Borrar mis datos' : 'Salir' }}</button>
+    </div>
+  </section>
+
+  @if (m()?.estado_delegacion === 'error') {
+    <div class="alerta alerta-aviso" role="status"><div><strong class="block">La última lectura falló</strong>{{ m()!.error }} @if (m()!.ultima_actualizacion) { Se muestra lo último que se leyó bien. }</div></div>
+  }
+
+  @if (cargando()) {
+    <p class="m-vacio py-10 text-center">Leyendo las métricas…</p>
+  } @else if (m(); as f) {
+    @if (f.facturado_12m == null && f.estado_delegacion !== 'error') {
+      <div class="alerta alerta-aviso" role="status"><span>{{ falta() }}. Tocá «Actualizar» para leerlo.</span></div>
+    }
+    <app-que-hacer [m]="f" [cliente]="c" [tabla]="sesion.tabla()" />
+    <div class="m-cuadros">
+      @if (f.pagos_arca; as pagos) { <app-pagos-arca [pagos]="pagos" /> }
+      @if (f.facturado_12m != null && ev()?.escala; as e) {
+        @let v = ev()!;
+        <article class="m-card alta" [class.roja]="chip().tono === 'mal'">
+          <h2 class="m-h2">Facturación acumulada</h2>
+          <p class="m-bajada">Categoría según facturación</p>
+          <div class="m-modos">
+            <button type="button" role="switch" aria-label="Proyectada" [attr.aria-checked]="modo() === 'proyectada'" [disabled]="!hayProyectada()" [title]="hayProyectada() ? '' : 'Todavía no hay inflación publicada de este semestre'" (click)="elegirModo(modo() === 'proyectada' ? 'publicada' : 'proyectada')"><span>Publicada</span><i></i><span>Proyectada</span></button>
+          </div>
+          <span class="m-chip" [class]="chip().tono">{{ chip().texto }}</span>
+          <div class="m-letra mt-2"><span [style.left.%]="limitar(e.avance)">{{ e.letra }}</span></div>
+          <div class="m-barra" role="progressbar" [attr.aria-label]="'Avance dentro de la categoría ' + e.letra" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="e.avance">
+            <i [class]="v.categoria_sugerida === 'EXCEDE_K' || (v.diferencia_categoria_actual ?? 0) < 0 ? 'm-rojo' : 'm-verde'" [style.width.%]="e.avance"></i>
+          </div>
+          <div class="m-escala"><span>{{ e.anterior }}</span><span>{{ e.siguiente }}</span></div>
+          <p class="m-nota">Acumulado: <b>{{ ars2(f.facturado_12m) }}</b></p>
+          <div class="m-linea"></div>
+          <div class="m-caja">
+            <div class="m-tit">Análisis del cálculo</div>
+            @if (v.categoria_sugerida !== 'EXCEDE_K') { Aún se puede facturar <b>{{ ars2(v.margen_categoria_siguiente) }}</b> antes de pasar el límite de la <b>Cat. {{ e.letra }}</b>. }
+            @else { <b class="m-rojo-t">Supera el tope máximo del régimen (Cat. K).</b> }
+            @if (v.diferencia_categoria_actual != null) {
+              <hr />
+              @if (v.diferencia_categoria_actual < 0) {
+                <div class="flex items-center gap-1.5 font-bold text-[#1f2128]"><app-icono nombre="alerta" [tam]="14" class="text-[#b9524c]" /> Excedió el límite de la cat. {{ f.categoria }}</div>
+                <div>Monto excedido <b class="m-rojo-t">{{ ars2(-v.diferencia_categoria_actual) }}</b></div>
+              } @else {
+                <div class="flex items-center gap-1.5 font-bold text-[#1f2128]"><app-icono nombre="okCirculo" [tam]="14" class="m-verde-t" /> Dentro de los márgenes de la cat. {{ f.categoria }}</div>
+                <div>Aún queda por facturar <b class="m-verde-t">{{ ars2(v.diferencia_categoria_actual) }}</b></div>
+              }
+            }
+          </div>
+          @if (v.margen_exclusion_365d != null) {
+            <div class="m-caja">
+              <div class="m-tit">Margen facturación 365 días <span class="g-info" tabindex="0" role="note" [attr.aria-label]="ayudaMargen" [title]="ayudaMargen">i</span></div>
+              <div class="m-grande">{{ ars2(v.margen_exclusion_365d) }}</div>
+            </div>
+          }
+          <app-comparar-tablas [ipc]="sesion.ipc()" />
+          @if (modo() === 'proyectada') { <p class="m-chica mt-3">{{ notaIpc() }}</p> }
+        </article>
+      }
+
+      @if (cierre(); as r) {
+        <article class="m-card alta" [class.roja]="r.excedida">
+          <h2 class="m-h2">Próxima recategorización</h2>
+          <p class="m-bajada">Análisis orientativo</p>
+          @if (r.excedida) { <span class="m-chip mal mb-3.5">Categoría excedida</span> }
+          @else if (r.riesgo) { <span class="m-chip mb-3.5" [class]="r.riesgo.chip">Riesgo {{ r.riesgo.texto }}</span> }
+          <div class="m-barra" role="progressbar" aria-label="Avance del semestre" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="r.avance" [attr.aria-valuetext]="r.faltan"><i [class]="r.excedida ? 'm-rojo' : 'm-gris'" [style.width.%]="r.avance"></i></div>
+          <div class="m-escala"><span>{{ r.desde }}</span><span>{{ r.faltan }}</span><span>{{ r.hasta }}</span></div>
+          <div class="m-linea"></div>
+          @if (f.categoria) { <div class="m-fila"><span>Categoría actual</span><b>{{ f.categoria }}</b></div> }
+          @if (f.facturado_ultimo_mes != null) { <div class="m-fila"><span>Facturado en los últimos 30 días</span><b class="whitespace-nowrap">{{ ars2(f.facturado_ultimo_mes) }}</b></div> }
+          @if (r.promedio_mensual != null) { <div class="m-fila"><span>Promedio mensual</span><b class="whitespace-nowrap">{{ ars2(r.promedio_mensual) }}</b></div> }
+          @if (r.facturacion_proyectada != null) { <div class="m-fila"><span>Facturación proyectada al cierre</span><b class="whitespace-nowrap">{{ ars2(r.facturacion_proyectada) }}</b></div> }
+          @if (r.excedida) { <p class="m-msg">Se excedió el límite de facturación de la categoría {{ f.categoria }}.</p> }
+          @else if (r.riesgo) { <div class="m-fila"><span>Riesgo de subir de categoría</span><b [class]="r.riesgo.color">{{ r.riesgo.texto }}</b></div> }
+          @if (r.categoria_proyectada) {
+            <div class="m-fila"><span>Categoría proyectada*</span><b>{{ nombreSugerida(r.categoria_proyectada) }}</b></div>
+            <p class="m-chica">*De continuar facturando al mismo ritmo.</p>
+          }
+        </article>
+      }
+    </div>
+
+    <div class="m-par">
+    @if (f.series; as s) {
+      <section class="m-card g-card">
+        <h2 class="m-h2 g-titulo">Gráfico de facturación
+          <span class="g-info" tabindex="0" role="note" [attr.aria-label]="ayudaGrafico" [title]="ayudaGrafico">i</span>
+        </h2>
+        <div class="m-modos g-vista">
+          <button type="button" role="switch" aria-label="Devengada" [attr.aria-checked]="vista() === 'devengada'" [disabled]="!hayDevengada()" (click)="elegirVista(vista() === 'devengada' ? 'por_fecha' : 'devengada')"><span>Por fecha</span><i></i><span>Devengada</span></button>
+          <span class="g-info" tabindex="0" role="note" [attr.aria-label]="ayudaDevengada" [title]="ayudaDevengada">i</span>
+        </div>
+        @if (notaVista(); as n) { <p class="m-chica text-center" role="status">{{ n }}</p> }
+        <div class="g-periodos" role="group" aria-label="Período">
+          @for (p of periodos(); track p.id) { <button type="button" (click)="periodo.set(p.id)" [attr.aria-pressed]="periodo() === p.id">{{ p.nombre }}</button> }
+        </div>
+        <table class="g-tabla">
+          <thead><tr><th scope="col"><span class="sr-only">Período</span></th><th scope="col" class="ing">Ingresos</th>@if (s.con_gastos) { <th scope="col" class="gas">Gastos</th> }</tr></thead>
+          <tbody>
+            @for (p of periodos(); track p.id) {
+              <tr [class.activo]="periodo() === p.id"><th scope="row">{{ p.nombre }}</th><td class="ing">{{ entero(p.total.ingresos) }}</td>@if (s.con_gastos) { <td class="gas">{{ entero(p.total.gastos) }}</td> }</tr>
+            }
+          </tbody>
+        </table>
+        <app-valores-mensuales [meses]="mesesVista()" [conGastos]="s.con_gastos" [detalle]="detalleMensual()" />
+        <div class="g-leyenda">
+          <span><i [style.background]="colores.emitida"></i>Emitida</span>
+          @if (s.con_gastos) { <span><i [style.background]="colores.personal"></i>Personal</span><span><i [style.background]="colores.actividad"></i>Actividad</span> }
+        </div>
+        <div class="g-grafico" [class.pocos]="barras().meses.length <= 6" role="img" aria-label="Facturación por mes">
+          <div class="g-eje" aria-hidden="true">@for (v of barras().eje; track $index) { <span [style.bottom.%]="v.pos">{{ v.texto }}</span> }</div>
+          <div class="g-area">
+            @for (v of barras().eje; track $index) { <div class="g-guia" [style.bottom.%]="v.pos" aria-hidden="true"></div> }
+            @for (x of barras().meses; track x.clave) {
+              <div class="g-mes" [title]="x.titulo">
+                <div class="g-col" [style.height.%]="x.emitida" [style.background]="colores.emitida"></div>
+                @if (s.con_gastos) {
+                  <div class="g-col g-pila" [style.height.%]="x.personal + x.actividad">
+                    <div [style.flex-grow]="x.actividad" [style.background]="colores.actividad"></div>
+                    <div [style.flex-grow]="x.personal" [style.background]="colores.personal"></div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="g-meses" aria-hidden="true">@for (x of barras().meses; track x.clave) { <span><b>{{ x.mes }}</b></span> }</div>
+        </div>
+      </section>
+    }
+
+    @if (f.series) {
+      <section class="m-card">
+        <h2 class="m-h2">Comprobantes emitidos</h2>
+        <p class="m-bajada">Últimos 365 días, en pesos. Las notas de crédito restan.</p>
+        @for (t of f.comprobantes; track t.tipo) {
+          <div class="m-fila"><span>{{ t.nombre }} <span class="text-xs text-slate-500">({{ t.cantidad }})</span></span><b>{{ t.computa === -1 ? '− ' : '' }}{{ ars(t.total) }}</b></div>
+        } @empty { <p class="m-vacio">No emitiste comprobantes en los últimos 365 días.</p> }
+      </section>
+    }
+    </div>
+  }
+</div>
+</div>
+
+<dialog #dialogoMontos class="modal vista-modal montos-modal" (close)="verMontos.set(false)" aria-label="Montos y categorías vigentes">
+  <div class="min-h-0 flex-1 overflow-auto px-5 py-3">
+    @if (verMontos()) { <app-categorias [enVentana]="true" (cerrar)="dialogoMontos.close()" /> }
+  </div>
+</dialog>
