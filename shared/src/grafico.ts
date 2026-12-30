@@ -2,7 +2,7 @@ import type { MesFacturado } from './models';
 
 /** Lo que comparten el gráfico de la ficha y el del mail, para que se vean igual. */
 
-export const COLORES_GRAFICO = { emitida: '#3d9dc3', personal: '#ffb6b0', actividad: '#ff7062' };
+export const COLORES_GRAFICO = { emitida: '#1b2130', personal: '#a5bdf0', actividad: '#4a78dc' };
 
 /** Alto de cada parte, sin negativos (un mes con más notas de crédito que facturas va en cero). */
 export function partesDelMes(m: MesFacturado): { emitida: number; personal: number; actividad: number } {

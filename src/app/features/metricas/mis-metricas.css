@@ -1,0 +1,18 @@
+.g-totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem 1rem; margin-top: 1.1rem; }
+.g-totales span, .g-leyenda span { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; color: var(--color-suave); }
+.g-totales b { display: block; }
+.g-totales i, .g-leyenda i { width: 0.7rem; height: 0.7rem; border-radius: 3px; }
+.g-leyenda { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; }
+.g-grafico { margin-top: 1.6rem; }
+.g-area { position: relative; display: flex; height: 12rem; padding-left: 2.9rem; }
+.g-guia { position: absolute; left: 0; right: 0; border-top: 1px solid var(--color-linea); }
+.g-guia:last-of-type { border-color: var(--color-borde-fuerte); }
+.g-guia span { position: absolute; left: 0; bottom: 2px; font-size: 0.75rem; line-height: 1; color: var(--color-tenue); }
+.g-mes { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.g-mes:hover { background: rgb(27 33 48 / 0.05); }
+.g-col { width: 38%; max-width: 1.6rem; border-radius: 4px 4px 0 0; overflow: hidden; }
+.g-pila { display: flex; flex-direction: column; gap: 1px; }
+.g-pila > div { flex-basis: 0; }
+.g-meses { display: flex; padding-left: 2.9rem; margin-top: 0.4rem; font-size: 0.75rem; color: var(--color-suave); text-align: center; }
+.g-meses span { flex: 1; min-width: 0; }
+@media (min-width: 900px) { .g-area { height: 16rem; } }

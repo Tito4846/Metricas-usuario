@@ -1,23 +1,21 @@
 import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, mensajeDeError } from '../../core/api.service';
-import { Encabezado } from '../../ui/encabezado';
 import { Icono } from '../../ui/icono';
 import type { CategoriasArca, ReferenciaArca } from '@shared/models';
 
 const ARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2 });
 
-/** «Montos y categorías vigentes»: la tabla del Monotributo, leída de la página de ARCA. */
+/** La ventana «Montos y categorías vigentes»: la tabla del Monotributo, leída de la página de ARCA. */
 @Component({
   selector: 'app-categorias',
-  imports: [Encabezado, Icono],
+  imports: [Icono],
   templateUrl: './categorias.html',
   styleUrl: './categorias.css',
-  host: { '[class.ventana]': 'enVentana()' },
 })
 export class Categorias {
-  /** Dentro de una ventana: «Cerrar» en vez de «Volver a Métricas». */
-  readonly enVentana = input(false);
+  /** La categoría de quien mira: se destaca. */
+  readonly tuya = input<string | null | undefined>(null);
   readonly cerrar = output<void>();
 
   private readonly api = inject(ApiService);
@@ -29,11 +27,11 @@ export class Categorias {
   protected readonly ars = (n: number) => ARS.format(n).replace(/\s/g, '');
   protected readonly fecha = (iso: string) => new Date(iso).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-  /** En la ventana, la vigencia y la consulta van debajo del título. */
+  /** La vigencia y la consulta van debajo del título. */
   protected readonly bajada = computed(() => {
     const d = this.datos();
-    if (!this.enVentana() || !d) return 'Parámetros y valores a abonar del Monotributo, leídos de la página de ARCA.';
-    return `${d.vigenteDesde ? `Valores desde el ${d.vigenteDesde}` : 'Valores vigentes'} · Consultado en ARCA: ${this.fecha(d.consultada)}`;
+    if (!d) return 'Parámetros y valores a abonar del Monotributo, leídos de la página de ARCA.';
+    return `${d.vigenteDesde ? `Valores desde el ${d.vigenteDesde}` : 'Valores vigentes'} · Consultado el ${this.fecha(d.consultada)}`;
   });
 
   /** Las referencias juntas por nota: lo que no empieza con (*) sigue a la anterior. */

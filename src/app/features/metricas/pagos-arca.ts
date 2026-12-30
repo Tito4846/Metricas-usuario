@@ -4,111 +4,91 @@ import type { DatosPagosArca } from '@shared/models';
 import { Icono } from '../../ui/icono';
 import { ars2 } from '../../core/formato';
 
-/** Tarjeta «Pagos ARCA»: lo adeudado según CCMA, la cuota vigente y el detalle de la deuda. */
+/** «Pagos»: lo adeudado según CCMA, la cuota vigente y el detalle de la deuda. */
 @Component({
   selector: 'app-pagos-arca',
   imports: [Icono],
-  styleUrl: './metricas.css',
+  host: { class: 'columnas' },
   styles: `
-    :host { display: contents; }
-    dialog.modal { width: min(calc(0.94 * var(--ancho)), 680px); max-width: none; }
-    .p-acciones { margin-top: 14px; }
-    .g-info { width: 16px; height: 16px; margin-left: 4px; font-size: 11px; vertical-align: 1px; }
-    .p-riesgo { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--m-medio); }
-    .m-nota small { white-space: nowrap; }
-    .p-cuales { display: block; margin-top: 1px; font-size: 12.5px; color: var(--m-suave); }
-    .m-fila small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--m-suave); }
-    .p-anteriores { flex-wrap: wrap; row-gap: 0; }
-    .p-anteriores > span { flex: 1; }
-    .p-anteriores > small { display: flex; flex: 0 0 100%; justify-content: space-between; gap: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .p-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; color: #4b4f58; }
-    .p-tabla th, .p-tabla td { padding: 8px 10px; border-bottom: 1px solid #eceef2; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .p-tabla th { font-size: 12px; font-weight: 600; color: #6b6f78; }
-    .p-tabla th:nth-child(-n + 2), .p-tabla td:nth-child(-n + 2) { text-align: left; }
-    .p-tabla td:last-child { font-weight: 600; color: #1f2128; }
-    dialog.modal[open] { display: flex; flex-direction: column; overflow: hidden; }
-    .dialogo-cuerpo { gap: 10px; min-height: 0; }
-    .d-nota { font-size: 13px; line-height: 1.5; color: #7a7e87; }
-    .d-dato { font-size: 14.5px; color: #3d4048; }
-    .d-dato b { font-weight: 600; }
-    .d-tipos { margin: 2px 0 0; border: 1px solid #eceef2; border-radius: 8px; }
-    .d-tipos > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 12px; font-size: 14px; color: #3d4048; }
-    .d-tipos > div + div { border-top: 1px solid #eceef2; }
-    .d-tipos small { display: block; font-size: 12.5px; color: #6b6f78; }
-    .d-tipos dd { flex: none; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .d-nombre em { margin-left: 6px; font-size: 12.5px; font-style: normal; color: #6b6f78; }
-    .d-linea { border-top: 1px solid #e3e5ea; margin: 4px 0; }
-    .d-meses { margin: 8px 0 0; padding: 4px 18px 6px; border: 1px solid #e0e2e8; border-radius: 12px; min-width: 0; }
-    .d-meses legend { padding: 0 6px; font-size: 15px; font-weight: 600; color: #2d2f36; }
-    .d-anio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 10px 0 0; padding: 7px 10px; border-radius: 6px; background: #f3f4f6; font-size: 14px; font-weight: 700; color: #2d2f36; }
-    .d-anio small { flex: 1; font-size: 12.5px; font-weight: 400; color: #6b6f78; }
-    .d-anio b { font-variant-numeric: tabular-nums; }
-    .p-tabla .t-anio th { padding-top: 12px; text-align: left; font-size: 13px; font-weight: 700; color: #2d2f36; background: #f3f4f6; }
-    .d-mes { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px 12px; padding: 14px 0; cursor: pointer; border-bottom: 1px solid #eceef2; font-size: 15px; color: #1f2128; }
-    .d-mes:last-child { border-bottom: 0; }
-    .d-mes input { width: 18px; height: 18px; accent-color: #2f2f9e; }
+    .riesgo { margin-top: 1.1rem; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 650; }
+    .p-tabla { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    .p-tabla :is(th, td) { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--color-linea); text-align: right; white-space: nowrap; }
+    .p-tabla th { font-weight: 650; color: var(--color-suave); }
+    .p-tabla :is(th, td):nth-child(-n + 2) { text-align: left; }
+    .p-tabla td:last-child { font-weight: 700; }
+    .p-tabla .t-anio th { text-align: left; color: var(--color-texto); background: var(--color-superficie-2); }
+    .d-meses { margin: 0; padding: 0; border: 0; min-width: 0; }
+    .d-meses legend { padding: 0; font: 750 1.05rem/1.3 var(--font-titulo); }
+    .d-anio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; margin-top: 0.75rem; padding: 0.6rem 0.8rem; border-radius: 12px; background: var(--color-superficie-2); font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .d-anio small { flex: 1; font-size: 0.84rem; font-weight: 400; color: var(--color-tenue); }
+    .d-mes { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.2rem 0.8rem; padding: 0.9rem 0.2rem; border-bottom: 1px solid var(--color-linea); cursor: pointer; }
+    .d-mes input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--color-tinta); }
     .d-mes b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .d-mes small { grid-column: 2 / -1; font-size: 12.5px; color: #6b6f78; }
-    .d-mes small i { font-style: normal; font-weight: 700; color: #14915f; }
-    .d-mes small .no, .d-mes small .no i { color: #767a84; }
-    .d-detalle summary { cursor: pointer; padding: 6px 0; font-size: 13.5px; font-weight: 600; color: #3d4048; }
+    .d-mes em { display: block; font-size: 0.84rem; font-style: normal; color: var(--color-tenue); }
+    .d-mes small { grid-column: 2 / -1; font-size: 0.84rem; color: var(--color-suave); }
+    .d-mes small .no { color: var(--color-tenue); }
+    .d-mes i { font-style: normal; font-weight: 700; }
+    summary { padding: 0.7rem 0; font-size: 0.93rem; font-weight: 650; color: var(--color-enlace); cursor: pointer; }
+    .dialogo-pie b { font: 750 1.3rem/1 var(--font-titulo); font-variant-numeric: tabular-nums; }
   `,
   template: `
     @let p = pagos();
-    <article class="m-card alta" [class.ambar]="aviso().tono === 'ambar'" [class.roja]="aviso().tono === 'mal'">
-      <h2 class="m-h2">Pagos ARCA</h2>
-      <p class="m-bajada">Según CCMA y Portal Monotributo</p>
-      @if (visible()) {
-        <span class="m-chip mb-3.5" [class]="aviso().tono">{{ aviso().texto }}</span>
-        <p class="p-riesgo">Riesgo de baja automática <span class="g-info" tabindex="0" role="note" [attr.aria-label]="ayudaRiesgo" [title]="ayudaRiesgo">i</span></p>
-        <div class="m-barra" role="progressbar" aria-label="Riesgo de baja automática: períodos adeudados consecutivos" aria-valuemin="0" aria-valuemax="10" [attr.aria-valuenow]="limitar(consecutivos())">
-          <i [class]="aviso().tono === 'mal' ? 'm-rojo' : aviso().tono === 'ambar' ? 'm-ambar' : 'm-verde'" [style.width.%]="avance()"></i>
+    @if (visible()) {
+      <article class="card">
+        <div class="cab-chip"><h2 class="titulo">Deuda</h2><span class="chip" [class]="aviso().tono">{{ aviso().texto }}</span></div>
+        <p class="riesgo">Riesgo de baja automática<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaRiesgo" [title]="ayudaRiesgo">i</span></p>
+        <div class="barra" role="progressbar" aria-label="Riesgo de baja automática: períodos adeudados consecutivos" aria-valuemin="0" aria-valuemax="10" [attr.aria-valuenow]="limitar(consecutivos())">
+          <i [class]="aviso().tono" [style.width.%]="avance()"></i>
         </div>
-        <div class="m-escala" aria-hidden="true"><span>0</span><span>10</span></div>
-        <p class="m-nota">Períodos adeudados consecutivos: <b>{{ consecutivos() }}</b>@if (adeudados()) { <small>&ngsp;· {{ adeudados() }} en total</small> }@if (mesesConsecutivos(); as x) { <span class="p-cuales">{{ x }}</span> }</p>
-        <div class="m-linea"></div>
-        @let d = desglose();
-        <div class="m-fila"><span><b>Deuda total</b><small>Todo lo que debés según CCMA</small></span><b [class]="p.pendiente_pago > 0 ? 'm-rojo-t' : 'm-verde-t'">{{ ars2(p.pendiente_pago) }}</b></div>
-        <div class="m-fila"><span>Pendiente de este año <span class="g-info" tabindex="0" role="note" [attr.aria-label]="ayudaPendiente" [title]="ayudaPendiente">i</span><small>{{ d.actual.detalle }}</small></span><b [class]="d.actual.total > 0 ? 'm-rojo-t' : 'm-verde-t'">{{ ars2(d.actual.total) }}</b></div>
-        @if (d.anteriores; as a) { <div class="m-fila p-anteriores"><span>Períodos anteriores<small>{{ a.detalle }}</small></span><b class="m-rojo-t">{{ ars2(a.total) }}</b>
-          @for (c of a.conceptos; track c.nombre) { <small><span>{{ c.nombre }}</span>@if (a.conceptos.length > 1) { <span>{{ ars2(c.total) }}</span> }</small> }
-        </div> }
-        @if (p.cuota_mensual) { <div class="m-fila p-anteriores"><span>Cuota mensual{{ p.categoria_vigente ? ' cat. ' + p.categoria_vigente : '' }}</span><b>{{ ars2(p.cuota_mensual) }}</b>
-          @for (c of cuota(); track c.concepto) { <small><span>{{ c.concepto }}</span><span>{{ ars2(c.importe) }}</span></small> }
-        </div> }
-        <div class="m-fila"><span>Débito automático</span><b>{{ debito() }}</b></div>
-        <div class="m-fila"><span>Actualizada</span><b>{{ fecha() }}</b></div>
-        @if (p.estado !== 'ok') { <p class="m-msg">No se pudo actualizar: {{ p.mensaje_estado }} Se muestra lo último que se leyó bien.</p> }
+        <div class="escala" aria-hidden="true"><span>0</span><span>10 períodos: baja</span></div>
+        <div class="datos">
+          <div class="dato"><span>Períodos adeudados seguidos @if (mesesConsecutivos(); as x) { <small>{{ x }}</small> }</span><b>{{ consecutivos() }}@if (adeudados()) { <small>{{ adeudados() }} en total</small> }</b></div>
+          @let d = desglose();
+          <div class="dato"><span>De este año<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaPendiente" [title]="ayudaPendiente">i</span><small>{{ d.actual.detalle }}</small></span><b [class]="d.actual.total > 0 ? 't-mal' : 't-ok'">{{ ars2(d.actual.total) }}</b></div>
+          @if (d.anteriores; as a) {
+            <div class="dato"><span>De años anteriores<small>{{ a.detalle }}</small></span><b class="t-mal">{{ ars2(a.total) }}</b></div>
+            <div class="dato-partes">@for (c of a.conceptos; track c.nombre) { <div><span>{{ c.nombre }}</span>@if (a.conceptos.length > 1) { <span>{{ ars2(c.total) }}</span> }</div> }</div>
+          }
+        </div>
         @if (p.composicion_deuda.length) {
-          <button type="button" class="btn btn-secundario btn-sm p-acciones" (click)="abrir()" aria-haspopup="dialog">Composición deuda</button>
+          <button type="button" class="btn btn-secundario mt-3 w-full" (click)="abrir()" aria-haspopup="dialog">Ver la deuda mes por mes</button>
         }
-      } @else {
-        <span class="m-chip info mb-3.5">Sin datos de pagos</span>
-        <p class="m-nota">{{ p.mensaje_estado }}</p>
-      }
-    </article>
+        @if (p.estado !== 'ok') { <p class="nota t-mal">No se pudo actualizar: {{ p.mensaje_estado }} Se muestra lo último que se leyó bien.</p> }
+        <p class="nota">Según CCMA y Portal Monotributo. Leído el {{ fecha() }}.</p>
+      </article>
+      <article class="card">
+        <h2 class="titulo">Cuota mensual</h2>
+        @if (p.cuota_mensual) {
+          <p class="monto mt-2">{{ ars2(p.cuota_mensual) }}</p>
+          @if (p.categoria_vigente) { <p class="bajada">Categoría {{ p.categoria_vigente }}</p> }
+        }
+        <div class="datos">
+          @for (c of cuota(); track c.concepto) { <div class="dato"><span>{{ c.concepto }}</span><b>{{ ars2(c.importe) }}</b></div> }
+          <div class="dato"><span>Débito automático</span><b>{{ debito() }}</b></div>
+        </div>
+      </article>
+    } @else {
+      <article class="card"><h2 class="titulo">Sin datos de pagos</h2><p class="bajada">{{ p.mensaje_estado }}</p></article>
+    }
 
     <dialog #dialogo class="modal" aria-labelledby="t-composicion" (click)="alFondo($event)">
       <header class="dialogo-cab">
-        <div class="min-w-0 flex-1">
-          <h2 id="t-composicion">Composición de la deuda con ARCA</h2>
-          <p>Actualizada: {{ fecha() }}</p>
+        <div>
+          <h2 id="t-composicion" class="titulo">Tu deuda con ARCA</h2>
+          <p class="bajada">Leída el {{ fecha() }}</p>
         </div>
-        <button type="button" class="btn-icono" (click)="cerrar()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="18" /></button>
+        <button type="button" class="btn-icono" (click)="cerrar()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="22" /></button>
       </header>
       <div class="dialogo-cuerpo">
-        <p class="d-nota">Incluye el componente del monotributo, los aportes jubilatorios, la obra social y, si está en el Monotributo Unificado, Ingresos Brutos. Esta app no genera el VEP.</p>
-        @if (p.saldo_a_favor != null) { <p class="d-dato"><b>Saldo a favor:</b>&ngsp;<span class="m-verde-t">{{ ars2(p.saldo_a_favor) }}</span></p> }
-        <div class="d-linea"></div>
-        <p class="d-dato"><b>Deuda total CCMA:</b>&ngsp;<b class="m-rojo-t">{{ ars2(p.pendiente_pago) }}</b></p>
-        <p class="d-dato"><b>Períodos adeudados:</b> {{ adeudados() }}</p>
         @let t = tipos();
-        <dl class="d-tipos">
-          <div><dt>Cuotas de Monotributo impagas<small>Son las que cuentan para la baja automática</small></dt><dd [class]="t.cuotas > 0 ? 'm-rojo-t' : 'm-verde-t'">{{ ars2(t.cuotas) }}</dd></div>
-          @if (t.autonomos > 0) { <div><dt>Autónomos<small>De otro régimen; no cuenta para la baja del Monotributo</small></dt><dd>{{ ars2(t.autonomos) }}</dd></div> }
-          @if (t.intereses > 0) { <div><dt>Intereses del Monotributo</dt><dd>{{ ars2(t.intereses) }}</dd></div> }
-          @if (t.sin_vencer > 0) { <div><dt>Cuota que todavía no venció</dt><dd>{{ ars2(t.sin_vencer) }}</dd></div> }
-        </dl>
+        <div class="datos">
+          <div class="dato"><span>Deuda total<small>{{ adeudados() }} {{ adeudados() === 1 ? 'período adeudado' : 'períodos adeudados' }}</small></span><b class="t-mal">{{ ars2(p.pendiente_pago) }}</b></div>
+          <div class="dato"><span>Cuotas de Monotributo impagas<small>Son las que cuentan para la baja automática</small></span><b [class]="t.cuotas > 0 ? 't-mal' : 't-ok'">{{ ars2(t.cuotas) }}</b></div>
+          @if (t.autonomos > 0) { <div class="dato"><span>Autónomos<small>De otro régimen; no cuenta para la baja</small></span><b>{{ ars2(t.autonomos) }}</b></div> }
+          @if (t.intereses > 0) { <div class="dato"><span>Intereses del Monotributo</span><b>{{ ars2(t.intereses) }}</b></div> }
+          @if (t.sin_vencer > 0) { <div class="dato"><span>Cuota que todavía no venció</span><b>{{ ars2(t.sin_vencer) }}</b></div> }
+          @if (p.saldo_a_favor != null) { <div class="dato"><span>Saldo a favor</span><b class="t-ok">{{ ars2(p.saldo_a_favor) }}</b></div> }
+        </div>
         <fieldset class="d-meses">
           <legend>Elegí los períodos para sumarlos</legend>
           @for (a of anios(); track a.anio) {
@@ -127,7 +107,8 @@ import { ars2 } from '../../core/formato';
             }
           }
         </fieldset>
-        <details class="d-detalle">
+        <p class="nota !mt-0">Incluye el componente del monotributo, los aportes jubilatorios, la obra social y, si está en el Monotributo Unificado, Ingresos Brutos. Esta app no genera el VEP.</p>
+        <details>
           <summary>Ver detalle por concepto</summary>
           <div class="overflow-x-auto">
             <table class="p-tabla">
@@ -173,7 +154,7 @@ export class PagosArca {
   protected readonly anios = computed(() => deudaPorAnio(this.pagos()));
   protected readonly desglose = computed(() => desgloseDeuda(this.pagos()));
   protected readonly textoPeriodos = textoPeriodos;
-  protected readonly ayudaPendiente = 'Capital e intereses del año en curso, según CCMA. Lo de años anteriores va aparte; el detalle mes por mes está en «Composición deuda».';
+  protected readonly ayudaPendiente = 'Capital e intereses del año en curso, según CCMA. Lo de años anteriores va aparte; el detalle mes por mes está en «Ver la deuda mes por mes».';
   protected readonly ayudaRiesgo = 'Con 10 períodos consecutivos impagos, ARCA puede dar de baja el Monotributo. Cuenta los períodos seguidos hasta el último vencido que deben capital. No cuentan los que deben solo intereses, los de Autónomos ni las rachas viejas.';
   protected readonly partes = partesDeuda;
   protected readonly elegidos = signal<ReadonlySet<string>>(new Set());

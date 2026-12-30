@@ -1,26 +1,36 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CuitPipe } from '../../core/cuit';
-import { CategoriaPipe } from '../../core/categoria';
 import { nombreSugerida, sinDatos } from '../../core/riesgo';
 import { SesionStore } from '../../core/sesion.store';
-import { Icono } from '../../ui/icono';
-import { Avatar } from '../../ui/avatar';
+import { Icono, type NombreIcono } from '../../ui/icono';
+import { Escalera, corto } from '../../ui/escalera';
 import { ars, ars2, hace } from '../../core/formato';
 import { Categorias } from '../categorias/categorias';
 import { CompararTablas } from './comparar-tablas';
+import { HastaCierre } from './hasta-cierre';
 import { PagosArca } from './pagos-arca';
 import { QueHacer } from './que-hacer';
+import { Simulador } from './simulador';
 import { ValoresMensuales } from './valores-mensuales';
 import { COLORES_GRAFICO, escalaEje, etiquetasMeses, nombreSemestre, partesDelMes } from '@shared/grafico';
+import { avisoPagos, hayPagos } from '@shared/pagos';
 import type { MesFacturado, SeriesFacturacion, TotalPeriodo } from '@shared/models';
 
 const NUM = new Intl.NumberFormat('es-AR');
 const RIESGO = {
-  alto: { texto: 'alto', chip: 'mal', color: 'm-rojo-t' },
+  alto: { texto: 'alto', chip: 'mal', color: 't-mal' },
   medio: { texto: 'medio', chip: 'ambar', color: 'm-ambar-t' },
   bajo: { texto: 'bajo', chip: 'ok', color: 'm-verde-t' },
   'muy bajo': { texto: 'muy bajo', chip: 'ok', color: 'm-verde-t' },
 };
+
+type Seccion = 'inicio' | 'facturacion' | 'pagos' | 'cuenta';
+const SECCIONES: { id: Seccion; nombre: string; icono: NombreIcono }[] = [
+  { id: 'inicio', nombre: 'Inicio', icono: 'medidor' },
+  { id: 'facturacion', nombre: 'Facturación', icono: 'grafico' },
+  { id: 'pagos', nombre: 'Pagos', icono: 'plata' },
+  { id: 'cuenta', nombre: 'Cuenta', icono: 'ajustesPersona' },
+];
 
 type Modo = 'publicada' | 'proyectada';
 type Vista = 'por_fecha' | 'devengada';
@@ -47,7 +57,7 @@ export function barrasDe(mensual: MesFacturado[]) {
   const alto = (v: number) => (v / tope) * 100;
   const etiquetas = etiquetasMeses(mensual);
   return {
-    eje: Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => tope - i * paso).map((v) => ({ texto: NUM.format(v), pos: alto(v) })),
+    eje: Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => tope - i * paso).map((v) => ({ valor: v, pos: alto(v) })),
     meses: mensual.map((m, i) => {
       const p = partes[i];
       const actividad = m.gastos_actividad ?? 0;
@@ -63,13 +73,48 @@ export function barrasDe(mensual: MesFacturado[]) {
 /** Mis métricas: lo facturado según Mis Comprobantes contra la categoría. */
 @Component({
   selector: 'app-mis-metricas',
-  imports: [CuitPipe, CategoriaPipe, Icono, Avatar, PagosArca, QueHacer, CompararTablas, ValoresMensuales, Categorias],
+  imports: [CuitPipe, Icono, Escalera, PagosArca, QueHacer, HastaCierre, Simulador, CompararTablas, ValoresMensuales, Categorias],
   templateUrl: './mis-metricas.html',
-  styleUrl: './metricas.css',
+  styleUrl: './mis-metricas.css',
 })
 export class MisMetricas {
   protected readonly sesion = inject(SesionStore);
   protected readonly m = this.sesion.metricas;
+  protected readonly SECCIONES = SECCIONES;
+  protected readonly corto = corto;
+  protected readonly seccion = signal<Seccion>('inicio');
+  protected ir(s: Seccion) {
+    this.seccion.set(s);
+    scrollTo(0, 0);
+  }
+  private readonly avisoDePagos = computed(() => {
+    const p = this.m()?.pagos_arca;
+    return p && hayPagos(p) ? avisoPagos(p) : null;
+  });
+  protected readonly debe = computed(() => !!this.avisoDePagos() && this.avisoDePagos()!.tono !== 'ok');
+  /** La cifra de cada sección. El color dice cómo está eso que se mide; sin datos recientes, ninguno. */
+  protected readonly banda = computed<{ tono: 'ok' | 'ambar' | 'mal' | ''; etiqueta: string; cifra: string; pie: string }>(() => {
+    const m = this.m();
+    const f12 = m?.facturado_12m;
+    if (this.seccion() === 'cuenta') {
+      const letra = this.sesion.perfil()?.categoria;
+      return { tono: '', etiqueta: 'Tu cuenta', cifra: letra ? `Categoría ${letra}` : 'Monotributo', pie: '' };
+    }
+    if (this.seccion() === 'pagos') {
+      const a = this.avisoDePagos();
+      if (!a) return { tono: '', etiqueta: 'Lo que debés en ARCA', cifra: 'Sin datos', pie: '' };
+      return { tono: a.tono, etiqueta: 'Debés en ARCA', cifra: ars2(m!.pagos_arca!.pendiente_pago), pie: a.texto };
+    }
+    if (m == null || f12 == null) return { tono: '', etiqueta: 'Tu facturación', cifra: 'Sin datos', pie: '' };
+    if (this.seccion() === 'facturacion') return { tono: '', etiqueta: 'Facturaste en 12 meses', cifra: this.entero(f12), pie: m.tope_actual ? `El tope de tu categoría es ${this.entero(m.tope_actual)}` : '' };
+    const d = m.diferencia_categoria_actual;
+    if (m.categoria_sugerida === 'EXCEDE_K') return { tono: 'mal', etiqueta: 'Superaste el tope del Monotributo', cifra: this.entero(f12), pie: 'facturados en 12 meses' };
+    if (d != null && d < 0) return { tono: 'mal', etiqueta: `Te pasaste de la ${m.categoria} por`, cifra: this.entero(-d), pie: `Por lo facturado te corresponde la ${nombreSugerida(m.categoria_sugerida)}` };
+    const riesgo = this.cierre()?.riesgo?.chip;
+    const tono = riesgo === 'mal' || riesgo === 'ambar' ? 'ambar' : riesgo ? 'ok' : '';
+    if (d != null) return { tono, etiqueta: 'Todavía podés facturar', cifra: this.entero(d), pie: `sin pasarte de tu categoría, la ${m.categoria}` };
+    return { tono, etiqueta: 'Todavía podés facturar', cifra: this.entero(m.margen_categoria_siguiente ?? 0), pie: `sin pasarte de la ${nombreSugerida(m.categoria_sugerida)}` };
+  });
   /** La tabla de ARCA se pide recién al abrir la ventana. */
   protected readonly verMontos = signal(false);
   protected readonly ars = ars;
@@ -107,7 +152,6 @@ export class MisMetricas {
     const avance = `${Math.round(m.escala.avance)} % de la ${m.escala.letra}`;
     return { texto: m.diferencia_categoria_actual == null ? avance : `En parámetro · ${avance}`, tono: 'ok' };
   });
-  protected readonly limitar = (v: number) => Math.min(97, Math.max(3, v));
   /** «1 Jul» – «31 Dic» y cuánto falta. */
   protected readonly cierre = computed(() => {
     const r = this.m()?.recategorizacion;

@@ -12,42 +12,36 @@ const CIFRAS = 12;
 @Component({
   selector: 'app-simulador',
   imports: [Icono],
-  styleUrl: './metricas.css',
   styles: `
     :host { display: block; min-width: 0; }
-    .i-pregunta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-    .i-monto { position: relative; flex: 1 1 200px; max-width: 260px; }
-    .i-monto span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--m-suave); pointer-events: none; }
-    .i-monto input { padding-left: 28px; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
-    .i-rapido { min-height: 38px; padding: 0 13px; border: 1px solid var(--color-borde-fuerte); border-radius: 999px; background: #fff; color: var(--m-medio); font: inherit; font-size: 13.5px; cursor: pointer; }
-    .i-rapido:hover { border-color: var(--color-marca); color: var(--color-marca-texto); }
-    .i-rapido[aria-pressed='true'] { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-marca-texto); font-weight: 650; }
-    .i-rapido:focus-visible { outline: 2px solid var(--color-marca); outline-offset: 1px; }
-    .i-habitual { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; font-size: 14px; color: var(--m-medio); cursor: pointer; }
-    .i-habitual input { margin-top: 3px; }
-    .i-res { display: flex; gap: 12px; margin-top: 14px; padding: 13px 15px; border-radius: 10px; background: var(--color-ok-suave); }
-    .i-res app-icono { flex: none; margin-top: 1px; color: var(--color-ok); }
-    .i-res.ambar { background: var(--color-aviso-suave); } .i-res.ambar app-icono { color: #b07a1e; }
-    .i-res.mal { background: var(--color-error-suave); } .i-res.mal app-icono { color: var(--color-error); }
-    .m-card .i-aclara { margin-top: 12px; }
-    .i-res b { display: block; font-size: 16px; color: var(--m-titulo); }
-    .i-res span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--m-medio); }
+    .monto-campo { position: relative; display: block; margin-top: 0.9rem; }
+    .monto-campo span { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: var(--color-tenue); pointer-events: none; }
+    .monto-campo .input { height: 3.75rem; padding-left: 2.2rem; font: 700 1.4rem/1 var(--font-titulo); letter-spacing: -0.02em; }
+    .monto-campo .input::placeholder { font-size: 1.1rem; font-weight: 500; letter-spacing: 0; }
+    .rapidos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.6rem; }
+    .rapidos button { min-height: 2.75rem; border: 1.5px solid var(--color-borde); border-radius: 12px; background: #fff; color: var(--color-suave); font: 600 0.9rem/1 var(--font-sans); cursor: pointer; }
+    .rapidos button[aria-pressed='true'] { border-color: var(--color-tinta); background: var(--color-tinta); color: #fff; }
+    .habitual { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.9rem 0 0.2rem; font-size: 0.92rem; color: var(--color-suave); cursor: pointer; }
+    .habitual input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--color-tinta); }
+    .res { display: flex; gap: 0.8rem; margin-top: 0.9rem; padding: 1rem; border-radius: 14px; background: var(--color-ok-suave); }
+    .res app-icono { color: var(--color-ok); }
+    .res.ambar { background: var(--color-ambar-suave); } .res.ambar app-icono { color: var(--color-ambar); }
+    .res.mal { background: var(--color-error-suave); } .res.mal app-icono { color: var(--color-error); }
+    .res b { display: block; line-height: 1.35; }
+    .res span { display: block; margin-top: 0.25rem; font-size: 0.92rem; line-height: 1.45; color: var(--color-suave); }
   `,
   template: `
-    <section class="m-card" aria-labelledby="t-simulador">
-      <h2 id="t-simulador" class="m-h2">¿Y si hacés una factura de…?</h2>
-      <div class="i-pregunta">
-        <label class="i-monto"><span aria-hidden="true">$</span><input class="input" type="text" inputmode="numeric" autocomplete="off" aria-label="Monto de la factura" placeholder="Escribí el monto" [value]="monto() ? NUM.format(monto()) : ''" (input)="escribir($any($event.target))" /></label>
-        @for (r of rapidos; track r) { <button type="button" class="i-rapido" [attr.aria-pressed]="monto() === r" (click)="monto.set(r)">{{ r / 1000000 }} {{ r === 1000000 ? 'millón' : 'millones' }}</button> }
-        @if (monto()) { <button type="button" class="btn-link" (click)="monto.set(0)">Borrar</button> }
-      </div>
+    <section class="card" aria-labelledby="t-simulador">
+      <h2 id="t-simulador" class="titulo">¿Y si hacés una factura de…?</h2>
+      <label class="monto-campo"><span aria-hidden="true">$</span><input class="input" type="text" inputmode="numeric" autocomplete="off" aria-label="Monto de la factura" placeholder="Escribí el monto" [value]="monto() ? NUM.format(monto()) : ''" (input)="escribir($any($event.target))" /></label>
+      <div class="rapidos">@for (r of rapidos; track r) { <button type="button" [attr.aria-pressed]="monto() === r" (click)="monto.set(monto() === r ? 0 : r)">{{ r / 1000000 }} {{ r === 1000000 ? 'millón' : 'millones' }}</button> }</div>
       @if (habitual(); as h) {
-        <label class="i-habitual"><input type="checkbox" [checked]="contar()" (change)="contar.set($any($event.target).checked)" /> Sumar también lo que solés facturar hasta el cierre ({{ ars(h) }})</label>
+        <label class="habitual"><input type="checkbox" [checked]="contar()" (change)="contar.set($any($event.target).checked)" /> Sumar también lo que solés facturar hasta el cierre ({{ ars(h) }})</label>
       }
       <div role="status">
         @if (r(); as x) {
-          <div class="i-res" [class]="x.excluido || x.con === 'EXCEDE_K' ? 'mal' : x.sube || x.con > x.actual ? 'ambar' : 'ok'">
-            <app-icono [nombre]="x.excluido || x.con === 'EXCEDE_K' || x.con > x.actual ? 'alerta' : 'okCirculo'" [tam]="20" />
+          <div class="res" [class]="x.excluido || x.con === 'EXCEDE_K' ? 'mal' : x.sube || x.con > x.actual ? 'ambar' : 'ok'">
+            <app-icono [nombre]="x.excluido || x.con === 'EXCEDE_K' || x.con > x.actual ? 'alerta' : 'okCirculo'" [tam]="22" />
             <div>
               @if (x.excluido) {
                 <b>{{ x.excluido === 'ya' ? 'Ya superaste el tope máximo del Monotributo, con o sin esta factura' : 'Quedarías excluido del Monotributo' }}</b>
@@ -65,7 +59,7 @@ const CIFRAS = 12;
           </div>
         }
       </div>
-      <p class="m-chica i-aclara">Es solo una cuenta: no emite ni guarda nada. Usa los topes vigentes y lo facturado {{ leido() ? 'hasta el ' + leido() : 'según la última lectura' }}, y cuenta para el cierre del {{ cierre() }}. No mira superficie, energía, alquileres ni precio unitario, que también pueden cambiar la categoría.</p>
+      <p class="nota">Es solo una cuenta: no emite ni guarda nada. Usa los topes vigentes y lo facturado {{ leido() ? 'hasta el ' + leido() : 'según la última lectura' }}, y cuenta para el cierre del {{ cierre() }}. No mira superficie, energía, alquileres ni precio unitario, que también pueden cambiar la categoría.</p>
     </section>
   `,
 })

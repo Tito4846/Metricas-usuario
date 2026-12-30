@@ -1,22 +1,35 @@
-<app-encabezado titulo="Montos y categorías vigentes" [bajada]="bajada()">
-  <a class="btn btn-secundario" href="https://www.afip.gob.ar/monotributo/categorias.asp" target="_blank" rel="noopener noreferrer"><app-icono nombre="externo" [tam]="15" /> Ver en ARCA</a>
-  <button type="button" class="btn btn-secundario" (click)="cargar(true)" [disabled]="cargando()"><app-icono nombre="repetir" [tam]="15" /> {{ cargando() ? 'Consultando…' : 'Actualizar' }}</button>
-  @if (enVentana()) { <button type="button" class="btn-icono" (click)="cerrar.emit()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="18" /></button> }
-</app-encabezado>
+<header class="dialogo-cab">
+  <div><h2 class="titulo">Montos y categorías vigentes</h2><p class="bajada">{{ bajada() }}</p></div>
+  <button type="button" class="btn-icono" (click)="cerrar.emit()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="22" /></button>
+</header>
 
-@if (error() || datos()?.error; as e) {
-  <div class="alerta alerta-error mb-4" role="alert">
-    <div><strong>No se pudo actualizar desde ARCA.</strong> {{ e }} @if (datos()) { Se muestran los últimos valores leídos. }</div>
-  </div>
-}
+<div class="dialogo-cuerpo">
+  @if (error() || datos()?.error; as e) {
+    <div class="alerta alerta-error" role="alert"><strong>No se pudo actualizar desde ARCA.</strong> {{ e }} @if (datos()) { Se muestran los últimos valores leídos. }</div>
+  }
 
-@if (datos(); as d) {
-  <section class="tarjeta-cat">
-    @if (!enVentana()) { <div class="cabeza">
-      <h2>{{ d.vigenteDesde ? 'Valores de aplicación desde el ' + d.vigenteDesde : 'Valores vigentes' }}</h2>
-      <span>Consultado en ARCA: {{ fecha(d.consultada) }}</span>
-    </div> }
-    <div class="desliza" tabindex="0" role="region" aria-label="Tabla de categorías del Monotributo">
+  @if (datos(); as d) {
+    <!-- En el celular, una por una; con lugar, el cuadro entero. -->
+    <div class="lista">
+      @for (c of d.categorias; track c.letra) {
+        <details name="categoria" [open]="c.letra === tuya()">
+          <summary><b class="letra">{{ c.letra }}</b><span>@if (c.letra === tuya()) { <small>Tu categoría</small> }Hasta {{ ars(c.ingresosBrutos) }}</span><app-icono nombre="abajo" [tam]="20" /></summary>
+          <div class="datos">
+            <div class="dato"><span>Cuota por servicios</span><b>{{ ars(c.totalServicios) }}</b></div>
+            <div class="dato"><span>Cuota por venta de cosas</span><b>{{ ars(c.totalBienes) }}</b></div>
+            <div class="dato"><span>Impuesto, servicios (*)</span><b>{{ ars(c.impuestoServicios) }}</b></div>
+            <div class="dato"><span>Impuesto, venta de cosas (*)</span><b>{{ ars(c.impuestoBienes) }}</b></div>
+            <div class="dato"><span>Aportes al SIPA (***) (****)</span><b>{{ ars(c.sipa) }}</b></div>
+            <div class="dato"><span>Obra social (***)</span><b>{{ ars(c.obraSocial) }}</b></div>
+            <div class="dato"><span>Superficie (**)</span><b>{{ c.superficie }}</b></div>
+            <div class="dato"><span>Energía por año</span><b>{{ c.energia }}</b></div>
+            <div class="dato"><span>Alquileres por año</span><b>{{ ars(c.alquileres) }}</b></div>
+            <div class="dato"><span>Precio unitario máximo</span><b>{{ ars(c.precioUnitario) }}</b></div>
+          </div>
+        </details>
+      }
+    </div>
+    <div class="cuadro" tabindex="0" role="region" aria-label="Tabla de categorías del Monotributo">
       <table>
         <caption>Cuadro de categorías y valores del monotributo</caption>
         <thead>
@@ -39,7 +52,7 @@
         </thead>
         <tbody>
           @for (c of d.categorias; track c.letra) {
-            <tr>
+            <tr [class.tuya]="c.letra === tuya()">
               <th scope="row" class="letra">{{ c.letra }}</th>
               <td>{{ ars(c.ingresosBrutos) }}</td>
               <td class="sup">{{ c.superficie }}</td>
@@ -58,8 +71,8 @@
       </table>
     </div>
     @if (d.referencias.length) {
-      <details class="referencias" [open]="!enVentana()">
-        <summary><app-icono nombre="derecha" [tam]="14" /> Referencias <span>Qué significan (*) (**) (***) (****)</span></summary>
+      <details class="referencias">
+        <summary>Qué significan (*) (**) (***) (****)</summary>
         <div class="notas">
           @for (n of notas(); track $index) {
             <div class="nota">
@@ -76,9 +89,14 @@
         </div>
       </details>
     } @else {
-      <p class="pie">No se encontraron las referencias (*) en la página: miralas con «Ver en ARCA».</p>
+      <p class="nota">No se encontraron las referencias (*) en la página: miralas con «Ver en ARCA».</p>
     }
-  </section>
-} @else if (cargando()) {
-  <p class="suave py-10 text-center">Consultando ARCA…</p>
-}
+  } @else if (cargando()) {
+    <p class="suave py-10 text-center" role="status">Consultando ARCA…</p>
+  }
+
+  <div class="acciones">
+    <button type="button" class="btn btn-secundario" (click)="cargar(true)" [disabled]="cargando()"><app-icono nombre="repetir" [tam]="18" /> {{ cargando() ? 'Consultando…' : 'Actualizar' }}</button>
+    <a class="btn btn-secundario" href="https://www.afip.gob.ar/monotributo/categorias.asp" target="_blank" rel="noopener noreferrer"><app-icono nombre="externo" [tam]="18" /> Ver en ARCA</a>
+  </div>
+</div>

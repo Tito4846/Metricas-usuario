@@ -36,22 +36,21 @@ export function textoMensual(filas: FilaMensual[], conGastos: boolean): string {
   selector: 'app-valores-mensuales',
   imports: [Icono],
   styleUrl: './ventana-tabla.css',
-  styles: ':host { margin: 4px 0 8px; text-align: center; } dialog.modal { width: min(44rem, calc(var(--ancho) - 2rem)); } td, tfoot th, tbody th { padding-block: 6px; }',
   template: `
-    <button type="button" class="enlace" (click)="abrir()" aria-haspopup="dialog"><app-icono nombre="tabla" [tam]="16" /> Ver valores mensuales</button>
+    <button type="button" class="btn-link" (click)="abrir()" aria-haspopup="dialog"><app-icono nombre="tabla" [tam]="18" /> Ver valores mensuales</button>
 
     <dialog #dialogo class="modal" aria-labelledby="t-mensuales" (click)="alFondo($event)">
       <header class="dialogo-cab">
-        <div class="min-w-0 flex-1 text-left">
-          <h2 id="t-mensuales">Valores mensuales</h2>
-          <p>{{ detalle() }}</p>
+        <div>
+          <h2 id="t-mensuales" class="titulo">Valores mensuales</h2>
+          <p class="bajada">{{ detalle() }}</p>
         </div>
-        <button type="button" class="btn-icono" (click)="cerrar()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="18" /></button>
+        <button type="button" class="btn-icono" (click)="cerrar()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="22" /></button>
       </header>
       <div class="dialogo-cuerpo">
-        <div class="copiar text-left">
+        <div class="copiar">
           <button type="button" class="btn btn-secundario btn-sm" (click)="copiar()"><app-icono nombre="copiar" [tam]="15" /> Copiar datos</button>
-          <span>Pegalos directo en Excel: cada valor cae en su celda, con $ y decimales.</span>
+          <span>Para pegar en Excel, cada valor en su celda.</span>
         </div>
         <div class="marco">
           <table>

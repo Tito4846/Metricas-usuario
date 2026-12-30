@@ -37,24 +37,24 @@ export function textoExcel(filas: FilaTopes[]): string {
   imports: [Icono],
   styleUrl: './ventana-tabla.css',
   template: `
-    <button type="button" class="enlace" (click)="abrir()" aria-haspopup="dialog"><app-icono nombre="tabla" [tam]="16" /> Comparar tablas de categorías</button>
+    <button type="button" class="btn-link" (click)="abrir()" aria-haspopup="dialog"><app-icono nombre="tabla" [tam]="18" /> Comparar tablas de categorías</button>
 
     <dialog #dialogo class="modal" aria-labelledby="t-comparar" (click)="alFondo($event)">
       <header class="dialogo-cab">
-        <div class="min-w-0 flex-1">
-          <h2 id="t-comparar">Comparar tablas de categorías</h2>
-          <p>Tope de ingresos brutos anuales de cada categoría</p>
+        <div>
+          <h2 id="t-comparar" class="titulo">Comparar tablas de categorías</h2>
+          <p class="bajada">Tope de ingresos brutos anuales de cada categoría</p>
         </div>
-        <button type="button" class="btn-icono" (click)="cerrar()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="18" /></button>
+        <button type="button" class="btn-icono" (click)="cerrar()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="22" /></button>
       </header>
       <div class="dialogo-cuerpo">
         @if (error() || datos()?.error; as e) {
-          <div class="alerta alerta-error" role="alert"><div><strong>No se pudo actualizar desde ARCA.</strong> {{ e }} @if (datos()) { Se muestran los últimos valores leídos. }</div></div>
+          <div class="alerta alerta-error" role="alert"><strong>No se pudo actualizar desde ARCA.</strong> {{ e }} @if (datos()) { Se muestran los últimos valores leídos. }</div>
         }
         @if (datos(); as d) {
           <div class="copiar">
             <button type="button" class="btn btn-secundario btn-sm" (click)="copiar()"><app-icono nombre="copiar" [tam]="15" /> Copiar datos</button>
-            <span>Pegalos directo en Excel: cada valor cae en su celda, con $ y decimales.</span>
+            <span>Para pegar en Excel, cada valor en su celda.</span>
           </div>
           <div class="marco">
             <table>
