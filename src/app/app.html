@@ -1,33 +1,34 @@
-<div class="app">
-  <header class="cabecera">
-    <span class="marca">
-      <span class="marca-logo"><app-icono nombre="grafico" [tam]="18" [trazo]="2.4" /></span>
-      <h1 class="marca-titulo">{{ titulo }}</h1>
-    </span>
-  </header>
-
-  <main class="pagina">
-    @if (sesion.listo()) {
-      @if (sesion.leyendo()) { <app-leyendo class="mx-auto block w-full max-w-[34rem]" /> }
+@if (!sesion.listo()) {
+  <div class="banda"><div class="banda-ancho"><div class="banda-cab" role="status"><app-logo /> Abriendo…</div></div></div>
+} @else if (sesion.metricas()) {
+  <app-mis-metricas>
+    @if (sesion.leyendo()) { <app-leyendo /> }
+    @if (sesion.pideClave()) { <app-ingreso /> }
+  </app-mis-metricas>
+} @else {
+  <div class="entrada">
+    <header class="banda">
+      <div class="banda-cab"><app-logo /><h1 class="titulo">{{ titulo }}</h1></div>
+      <p class="promesa">Cuánto podés facturar, cuánto debés y en qué categoría quedás.</p>
+    </header>
+    <main>
+      @if (sesion.leyendo()) { <app-leyendo /> }
       @if (sesion.pideClave()) { <app-ingreso /> }
-      @if (sesion.metricas()) { <app-mis-metricas /> }
-    } @else {
-      <section class="card vacio" role="status"><span>Abriendo…</span></section>
-    }
-  </main>
-</div>
+    </main>
+  </div>
+}
 
 <app-confirmacion />
 <app-ayuda />
 
-<div class="toasts" aria-live="polite">
+<div class="toasts" [class.sin-nav]="!sesion.metricas()" aria-live="polite">
   @for (a of avisos.lista(); track a.id) {
     <div class="toast" [class.toast-ok]="a.nivel === 'ok'" [class.toast-error]="a.nivel === 'error'" [class.toast-alerta]="a.nivel === 'alerta'" [attr.role]="a.nivel === 'error' ? 'alert' : 'status'">
       <div class="min-w-0 flex-1">
         <strong>{{ a.titulo }}</strong>
         @for (l of a.lineas; track $index) { <p>{{ l }}</p> }
       </div>
-      <button type="button" class="btn-icono btn-icono-sm" (click)="avisos.cerrar(a.id)" aria-label="Cerrar aviso"><app-icono nombre="cerrar" [tam]="15" /></button>
+      <button type="button" class="btn-icono" (click)="avisos.cerrar(a.id)" aria-label="Cerrar aviso"><app-icono nombre="cerrar" [tam]="17" /></button>
     </div>
   }
 </div>

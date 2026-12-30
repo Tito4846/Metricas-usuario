@@ -8,27 +8,25 @@ import { Icono } from '../../ui/icono';
   selector: 'app-ingreso',
   imports: [Icono],
   styles: `
-    :host { display: block; width: 100%; max-width: 27rem; margin: clamp(0.5rem, 6vh, 4rem) auto 0; }
-    .permiso { display: flex; flex-direction: column; gap: 0.6rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-size: 0.92rem; color: var(--color-suave); }
-    .permiso li { display: flex; gap: 0.6rem; }
-    .permiso app-icono { flex: none; margin-top: 0.15rem; color: var(--color-ok); }
-    footer { flex-wrap: wrap; }
+    :host { display: block; }
+    form { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 1.25rem; }
+    .permiso { display: flex; flex-direction: column; gap: 0.9rem; margin: 1.1rem 0 0; padding: 0; list-style: none; line-height: 1.45; }
+    .permiso li { display: flex; gap: 0.8rem; }
+    .permiso app-icono { margin-top: 0.1rem; }
+    .dialogo-pie { flex-direction: column-reverse; }
+    .dialogo-pie .btn { width: 100%; flex: none; }
   `,
   template: `
     <section class="card" aria-labelledby="t-ingreso">
-      <header class="card-cab">
-        <div>
-          <h2 id="t-ingreso">{{ repite() ? 'Volvé a ingresar tu clave' : 'Ingresá con tu clave fiscal' }}</h2>
-          <p>{{ repite() && !sesion.lectura()?.error ? 'La sesión venció: hace falta para actualizar.' : 'Con ella se leen tus métricas de ARCA. Solo se lee: no se factura ni se paga nada.' }}</p>
-        </div>
-      </header>
-      <form class="card-cuerpo flex flex-col gap-4" (submit)="$event.preventDefault(); preguntar()" novalidate autocomplete="off">
-        @if (sesion.lectura()?.error; as e) { <div class="alerta alerta-error" role="alert"><div>{{ e }}</div></div> }
+      <h2 id="t-ingreso" class="titulo">{{ repite() ? 'Volvé a ingresar tu clave' : 'Ingresá con tu clave fiscal' }}</h2>
+      <p class="bajada">{{ repite() && !sesion.lectura()?.error ? 'La sesión venció: hace falta para actualizar.' : 'Se usa para leer tus datos de ARCA. No se factura ni se paga nada.' }}</p>
+      <form (submit)="$event.preventDefault(); preguntar()" novalidate autocomplete="off">
+        @if (sesion.lectura()?.error; as e) { <div class="alerta alerta-error" role="alert">{{ e }}</div> }
         <label class="campo">
           <span class="campo-etiqueta">CUIT</span>
-          <input class="input mono" name="cuit" inputmode="numeric" placeholder="20-12345678-9" [value]="cuit()" [readonly]="repite()" (input)="cuit.set($any($event.target).value)"
+          <input class="input" name="cuit" inputmode="numeric" placeholder="20-12345678-9" [value]="cuit()" [readonly]="repite()" (input)="cuit.set($any($event.target).value)"
             (blur)="cuit.set(formatear(cuit()))" [attr.aria-invalid]="intentado() && !cuitBien()" />
-          @if (intentado() && !cuitBien()) { <span class="campo-ayuda text-[var(--color-error-texto)]" role="alert">Revisá el CUIT: son 11 números.</span> }
+          @if (intentado() && !cuitBien()) { <span class="campo-ayuda" role="alert">Revisá el CUIT: son 11 números.</span> }
         </label>
         <label class="campo">
           <span class="campo-etiqueta">Clave fiscal</span>
@@ -36,11 +34,11 @@ import { Icono } from '../../ui/icono';
             <!-- No es type="password": así el navegador no la guarda por su cuenta. -->
             <input class="input" [class.clave-oculta]="!verClave()" type="text" name="clave-fiscal" autocomplete="off" autocapitalize="off" spellcheck="false" [value]="clave()" (input)="clave.set($any($event.target).value)"
               [attr.aria-invalid]="intentado() && !clave()" />
-            <button type="button" class="btn-icono btn-icono-sm input-accion" (click)="verClave.update((v) => !v)" [attr.aria-pressed]="verClave()" [attr.aria-label]="verClave() ? 'Ocultar clave' : 'Ver clave'">
-              <app-icono [nombre]="verClave() ? 'ocultar' : 'ver'" [tam]="16" />
+            <button type="button" class="btn-icono input-accion" (click)="verClave.update((v) => !v)" [attr.aria-pressed]="verClave()" [attr.aria-label]="verClave() ? 'Ocultar clave' : 'Ver clave'">
+              <app-icono [nombre]="verClave() ? 'ocultar' : 'ver'" [tam]="20" />
             </button>
           </span>
-          @if (intentado() && !clave()) { <span class="campo-ayuda text-[var(--color-error-texto)]" role="alert">Falta la clave fiscal.</span> }
+          @if (intentado() && !clave()) { <span class="campo-ayuda" role="alert">Falta la clave fiscal.</span> }
         </label>
         <button type="submit" class="btn btn-primario btn-lg">Ver mis métricas</button>
         @if (repite()) { <button type="button" class="btn btn-fantasma" (click)="sesion.olvidar()">Usar otro CUIT</button> }
@@ -51,11 +49,11 @@ import { Icono } from '../../ui/icono';
       <div class="confirmacion-texto">
         <h2 id="t-permiso">¿Guardamos tus datos en este celular?</h2>
         <ul class="permiso">
-          <li><app-icono nombre="okCirculo" [tam]="17" /><span>Se guardan tu CUIT, tu clave fiscal y tus métricas, así no tenés que ingresarlos cada vez.</span></li>
-          <li><app-icono nombre="candado" [tam]="17" /><span>La clave queda cifrada: la llave está en el Keystore de este celular.</span></li>
-          <li><app-icono nombre="borrar" [tam]="17" /><span>Los podés borrar cuando quieras con «Borrar mis datos».</span></li>
+          <li><app-icono nombre="okCirculo" [tam]="21" /><span>Se guardan tu CUIT, tu clave fiscal y tus métricas, así no tenés que ingresarlos cada vez.</span></li>
+          <li><app-icono nombre="candado" [tam]="21" /><span>La clave queda cifrada: la llave está en el Keystore de este celular.</span></li>
+          <li><app-icono nombre="borrar" [tam]="21" /><span>Los podés borrar cuando quieras con «Borrar mis datos».</span></li>
         </ul>
-        <p>Si no los guardás, se usan solo hasta que cierres la app. En ningún caso quedan guardados en el servidor.</p>
+        <p class="nota">Si no los guardás, se usan solo hasta que cierres la app. En ningún caso quedan guardados en el servidor.</p>
       </div>
       <footer class="dialogo-pie">
         <button type="button" class="btn btn-secundario" (click)="entrar(false)">No guardar</button>
