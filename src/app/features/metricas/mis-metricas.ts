@@ -5,6 +5,7 @@ import { SesionStore } from '../../core/sesion.store';
 import { Icono, type NombreIcono } from '../../ui/icono';
 import { Escalera, corto } from '../../ui/escalera';
 import { ars, ars2, hace } from '../../core/formato';
+import { Cuentas } from '../ingreso/cuentas';
 import { Categorias } from '../categorias/categorias';
 import { CompararTablas } from './comparar-tablas';
 import { HastaCierre } from './hasta-cierre';
@@ -73,7 +74,7 @@ export function barrasDe(mensual: MesFacturado[]) {
 /** Mis métricas: lo facturado según Mis Comprobantes contra la categoría. */
 @Component({
   selector: 'app-mis-metricas',
-  imports: [CuitPipe, Icono, Escalera, PagosArca, QueHacer, HastaCierre, Simulador, CompararTablas, ValoresMensuales, Categorias],
+  imports: [CuitPipe, Icono, Escalera, PagosArca, QueHacer, HastaCierre, Simulador, CompararTablas, ValoresMensuales, Categorias, Cuentas],
   templateUrl: './mis-metricas.html',
   styleUrl: './mis-metricas.css',
 })

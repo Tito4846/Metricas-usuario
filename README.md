@@ -11,7 +11,7 @@ Ingresás con tu CUIT y clave fiscal, y la app lee de ARCA tus métricas de mono
 
 1. La app manda CUIT y clave por HTTPS. El servidor los usa en la memoria para entrar a ARCA y descarta la clave.
 2. Devuelve un JWT de 30 minutos. Con él la app consulta cómo va la lectura, recibe las métricas y puede actualizar sin la clave: el servidor conserva en la memoria la sesión de ARCA (cookies), no la clave.
-3. Si la persona da permiso, la clave y las métricas quedan en su celular, cifradas con el Keystore (`Cofre.java`). Si no, se pierden al cerrar la app.
+3. Si la persona da permiso, la clave y las métricas quedan en su celular, cifradas con el Keystore (`Cofre.java`). Si no, se pierden al cerrar la app. Se pueden guardar varias cuentas y pasar de una a otra; cada una entra con su propia clave.
 4. Al vencer el token se borra todo lo de esa visita. En el disco del servidor solo hay tablas públicas de ARCA e INDEC.
 
 ## En la PC, con el celular en el mismo Wi-Fi

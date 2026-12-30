@@ -10,10 +10,25 @@
     <header class="banda">
       <div class="banda-cab"><app-logo /><h1 class="titulo">{{ titulo }}</h1></div>
       <p class="promesa">Cuánto podés facturar, cuánto debés y en qué categoría quedás.</p>
+      <app-logo class="adorno" />
     </header>
     <main>
       @if (sesion.leyendo()) { <app-leyendo /> }
-      @if (sesion.pideClave()) { <app-ingreso /> }
+      @if (sesion.pideClave()) {
+        <app-ingreso />
+      } @else if (!sesion.leyendo()) {
+        <section class="card" aria-labelledby="t-cuentas">
+          <h2 id="t-cuentas" class="titulo">¿Qué cuenta querés ver?</h2>
+          <app-cuentas />
+        </section>
+      }
+      @if (!sesion.cuentas().length) {
+      <ul class="saber" aria-label="Antes de empezar">
+        <li><app-icono nombre="candado" [tam]="22" /><p><b>Tu clave no queda en el servidor</b>Se usa para leer ARCA y se descarta.</p></li>
+        <li><app-icono nombre="clientes" [tam]="22" /><p><b>Una app, varias cuentas</b>{{ sesion.puedeGuardar ? 'Guardá la tuya y las que manejás, y cambiá con un toque.' : 'En el celular podés guardar la tuya y las que manejás.' }}</p></li>
+        <li><app-icono nombre="reloj" [tam]="22" /><p><b>La primera lectura tarda unos minutos</b>{{ sesion.puedeGuardar ? 'Si guardás la cuenta, después abre al instante.' : 'ARCA es lenta.' }}</p></li>
+      </ul>
+      }
     </main>
   </div>
 }

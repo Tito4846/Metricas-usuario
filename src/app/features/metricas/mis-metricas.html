@@ -5,10 +5,10 @@
     <div class="banda-fila">
       <header class="banda-cab">
         <div class="banda-quien">
-          <h1>{{ c?.nombre || 'Mis métricas' }}</h1>
+          <h1><button type="button" (click)="dialogoCuentas.showModal()" aria-haspopup="dialog" title="Cambiar de cuenta"><span>{{ c?.nombre || 'Mis métricas' }}</span><app-icono nombre="abajo" [tam]="18" [trazo]="2.4" /></button></h1>
           <p>{{ m()?.ultima_actualizacion ? 'Leído ' + hace(m()!.ultima_actualizacion) : 'Nunca leído' }}</p>
         </div>
-        <button type="button" class="banda-boton" (click)="sesion.actualizar()" [disabled]="sesion.leyendo()"><app-icono nombre="repetir" [tam]="17" /> {{ sesion.leyendo() ? 'Leyendo…' : 'Actualizar' }}</button>
+        <button type="button" class="banda-boton" (click)="sesion.actualizar()" [disabled]="sesion.ocupado()"><app-icono nombre="repetir" [tam]="17" /> {{ sesion.leyendo() ? 'Leyendo…' : 'Actualizar' }}</button>
       </header>
       <nav class="nav" aria-label="Secciones">
         @for (s of SECCIONES; track s.id) {
@@ -178,12 +178,23 @@
       <button type="button" class="btn btn-secundario mt-3 w-full" (click)="verMontos.set(true); dialogoMontos.showModal()"><app-icono nombre="capas" [tam]="18" /> Montos y categorías vigentes</button>
     </article>
     <article class="card">
-      <h2 class="titulo">{{ sesion.guardado() ? 'Guardado en este celular' : 'No guardaste tus datos' }}</h2>
-      <p class="bajada">{{ sesion.guardado() ? 'Tu CUIT, tu clave fiscal cifrada y tus métricas. En el servidor no queda nada.' : 'Se usan solo hasta que cierres la app.' }}</p>
-      <button type="button" class="btn btn-peligro mt-4 w-full" (click)="sesion.olvidar()" [disabled]="sesion.leyendo()">{{ sesion.guardado() ? 'Borrar mis datos' : 'Salir' }}</button>
+      <h2 class="titulo">{{ sesion.guardado() ? 'Cuenta guardada en este celular' : 'No guardaste esta cuenta' }}</h2>
+      <p class="bajada">{{ sesion.guardado() ? 'El CUIT, la clave fiscal cifrada y las métricas. En el servidor no queda nada.' : 'Se usa solo hasta que cierres la app.' }}</p>
+      <div class="mt-4 flex flex-col gap-2">
+        <button type="button" class="btn btn-secundario" (click)="dialogoCuentas.showModal()" aria-haspopup="dialog"><app-icono nombre="clientes" [tam]="18" /> Cambiar de cuenta</button>
+        <button type="button" class="btn btn-peligro" (click)="sesion.olvidar()" [disabled]="sesion.ocupado()">{{ sesion.guardado() ? 'Borrar esta cuenta' : 'Salir' }}</button>
+      </div>
     </article>
   </section>
 </main>
+
+<dialog #dialogoCuentas class="modal" aria-labelledby="t-cambiar" (click)="$event.target === dialogoCuentas && dialogoCuentas.close()">
+  <header class="dialogo-cab">
+    <div><h2 id="t-cambiar" class="titulo">Cambiar de cuenta</h2></div>
+    <button type="button" class="btn-icono" (click)="dialogoCuentas.close()" aria-label="Cerrar"><app-icono nombre="cerrar" [tam]="22" /></button>
+  </header>
+  <div class="dialogo-cuerpo !gap-0"><app-cuentas (listo)="dialogoCuentas.close()" /></div>
+</dialog>
 
 <dialog #dialogoMontos class="modal montos-modal" (close)="verMontos.set(false)" aria-label="Montos y categorías vigentes">
   @if (verMontos()) { <app-categorias [tuya]="c?.categoria" (cerrar)="dialogoMontos.close()" /> }
