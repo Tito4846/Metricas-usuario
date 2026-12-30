@@ -4,7 +4,7 @@ import { NOMBRE_PRIORIDAD, prioridadDe } from '@shared/prioridad';
 import type { CategoriaArca, Cliente, MetricasCliente } from '@shared/models';
 import { Icono } from '../../ui/icono';
 
-const CHIP = { urgente: 'mal', pronto: 'ambar', seguir: '', al_dia: 'ok' } as const;
+const CHIP = { urgente: 'mal', pronto: 'ambar', seguir: '', al_dia: 'ok', sin_datos: '' } as const;
 
 /** Lo primero de la ficha: qué hacer. */
 @Component({

@@ -137,8 +137,8 @@ button { touch-action: manipulation; }
 .seg button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* La «i» se toca con el dedo: el área es más grande que el dibujo. */
-.info { position: relative; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-left: 0.3rem; border-radius: 50%; border: 1.5px solid var(--color-borde-fuerte); color: var(--color-suave); font: 700 0.72rem/1 var(--font-sans); vertical-align: 0.05em; cursor: help; }
-.info::after { content: ''; position: absolute; inset: -0.75rem; }
+.que-es { position: relative; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-left: 0.3rem; border-radius: 50%; border: 1.5px solid var(--color-borde-fuerte); color: var(--color-suave); font: 700 0.72rem/1 var(--font-sans); vertical-align: 0.05em; cursor: help; }
+.que-es::after { content: ''; position: absolute; inset: -0.75rem; }
 
 .columnas { display: grid; gap: 0.9rem; align-items: start; }
 .columnas > * { min-width: 0; }

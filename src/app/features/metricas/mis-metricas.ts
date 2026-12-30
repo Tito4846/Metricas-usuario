@@ -19,9 +19,9 @@ import type { MesFacturado, SeriesFacturacion, TotalPeriodo } from '@shared/mode
 const NUM = new Intl.NumberFormat('es-AR');
 const RIESGO = {
   alto: { texto: 'alto', chip: 'mal', color: 't-mal' },
-  medio: { texto: 'medio', chip: 'ambar', color: 'm-ambar-t' },
-  bajo: { texto: 'bajo', chip: 'ok', color: 'm-verde-t' },
-  'muy bajo': { texto: 'muy bajo', chip: 'ok', color: 'm-verde-t' },
+  medio: { texto: 'medio', chip: 'ambar', color: 't-ambar' },
+  bajo: { texto: 'bajo', chip: 'ok', color: 't-ok' },
+  'muy bajo': { texto: 'muy bajo', chip: 'ok', color: 't-ok' },
 };
 
 type Seccion = 'inicio' | 'facturacion' | 'pagos' | 'cuenta';

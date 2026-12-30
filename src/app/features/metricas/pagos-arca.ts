@@ -36,7 +36,7 @@ import { ars2 } from '../../core/formato';
     @if (visible()) {
       <article class="card">
         <div class="cab-chip"><h2 class="titulo">Deuda</h2><span class="chip" [class]="aviso().tono">{{ aviso().texto }}</span></div>
-        <p class="riesgo">Riesgo de baja automática<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaRiesgo" [title]="ayudaRiesgo">i</span></p>
+        <p class="riesgo">Riesgo de baja automática<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaRiesgo" [title]="ayudaRiesgo">i</span></p>
         <div class="barra" role="progressbar" aria-label="Riesgo de baja automática: períodos adeudados consecutivos" aria-valuemin="0" aria-valuemax="10" [attr.aria-valuenow]="limitar(consecutivos())">
           <i [class]="aviso().tono" [style.width.%]="avance()"></i>
         </div>
@@ -44,7 +44,7 @@ import { ars2 } from '../../core/formato';
         <div class="datos">
           <div class="dato"><span>Períodos adeudados seguidos @if (mesesConsecutivos(); as x) { <small>{{ x }}</small> }</span><b>{{ consecutivos() }}@if (adeudados()) { <small>{{ adeudados() }} en total</small> }</b></div>
           @let d = desglose();
-          <div class="dato"><span>De este año<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaPendiente" [title]="ayudaPendiente">i</span><small>{{ d.actual.detalle }}</small></span><b [class]="d.actual.total > 0 ? 't-mal' : 't-ok'">{{ ars2(d.actual.total) }}</b></div>
+          <div class="dato"><span>De este año<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaPendiente" [title]="ayudaPendiente">i</span><small>{{ d.actual.detalle }}</small></span><b [class]="d.actual.total > 0 ? 't-mal' : 't-ok'">{{ ars2(d.actual.total) }}</b></div>
           @if (d.anteriores; as a) {
             <div class="dato"><span>De años anteriores<small>{{ a.detalle }}</small></span><b class="t-mal">{{ ars2(a.total) }}</b></div>
             <div class="dato-partes">@for (c of a.conceptos; track c.nombre) { <div><span>{{ c.nombre }}</span>@if (a.conceptos.length > 1) { <span>{{ ars2(c.total) }}</span> }</div> }</div>

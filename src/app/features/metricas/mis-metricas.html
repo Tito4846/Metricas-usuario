@@ -77,7 +77,7 @@
       <div class="pila">
       @if (f.series; as s) {
         <article class="card">
-          <h2 class="titulo">Mes a mes<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaGrafico" [title]="ayudaGrafico">i</span></h2>
+          <h2 class="titulo">Mes a mes<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaGrafico" [title]="ayudaGrafico">i</span></h2>
           <div class="seg mt-3" role="group" aria-label="Período">
             @for (p of periodos(); track p.id) { <button type="button" (click)="periodo.set(p.id)" [attr.aria-pressed]="periodo() === p.id">{{ p.nombre }}</button> }
           </div>
@@ -110,7 +110,7 @@
             <div class="g-leyenda"><span><i [style.background]="colores.emitida"></i>Emitida</span><span><i [style.background]="colores.actividad"></i>Gastos de la actividad</span><span><i [style.background]="colores.personal"></i>Gastos personales</span></div>
           }
           <app-valores-mensuales [meses]="mesesVista()" [conGastos]="s.con_gastos" [detalle]="detalleMensual()" />
-          <p class="campo-etiqueta mt-2 mb-2">Contar cada comprobante<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaDevengada" [title]="ayudaDevengada">i</span></p>
+          <p class="campo-etiqueta mt-2 mb-2">Contar cada comprobante<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaDevengada" [title]="ayudaDevengada">i</span></p>
           <div class="seg" role="group" aria-label="Contar cada comprobante">
             <button type="button" [attr.aria-pressed]="vista() === 'por_fecha'" (click)="elegirVista('por_fecha')">Por fecha</button>
             <button type="button" [attr.aria-pressed]="vista() === 'devengada'" [disabled]="!hayDevengada()" (click)="elegirVista('devengada')">Devengada</button>
@@ -140,7 +140,7 @@
             }
             @if (v.categoria_sugerida !== 'EXCEDE_K') { <div class="dato"><span>Hasta el límite de la {{ e.letra }}</span><b>{{ ars2(v.margen_categoria_siguiente) }}</b></div> }
             @else { <p class="t-mal py-2 font-bold">Supera el tope máximo del régimen (categoría K).</p> }
-            @if (v.margen_exclusion_365d != null) { <div class="dato"><span>Hasta el tope del Monotributo<span class="info" tabindex="0" role="note" [attr.aria-label]="ayudaMargen" [title]="ayudaMargen">i</span></span><b>{{ ars2(v.margen_exclusion_365d) }}</b></div> }
+            @if (v.margen_exclusion_365d != null) { <div class="dato"><span>Hasta el tope del Monotributo<span class="que-es" tabindex="0" role="note" [attr.aria-label]="ayudaMargen" [title]="ayudaMargen">i</span></span><b>{{ ars2(v.margen_exclusion_365d) }}</b></div> }
           </div>
           @if (modo() === 'proyectada') { <p class="nota">{{ notaIpc() }}</p> }
           <app-comparar-tablas [ipc]="sesion.ipc()" />

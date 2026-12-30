@@ -14,10 +14,10 @@ export const corto = (n: number) =>
   styles: `
     :host { display: block; margin-top: 2.4rem; }
     .cols { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 7.5rem; padding-right: 3.6rem; }
-    .cols > div { position: relative; flex: 1; border-radius: 6px 6px 0 0; background: rgb(255 255 255 / 0.17); }
-    .cols > div > i { position: absolute; inset: auto 0 0; border-radius: inherit; background: rgb(255 255 255 / 0.5); transform-origin: bottom; animation: llenar 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
-    .cols > .tuya { background: rgb(255 255 255 / 0.2); box-shadow: 0 0 0 2px #fff; }
-    .cols > .tuya > i { background: #fff; }
+    .cols > .paso { position: relative; flex: 1; border-radius: 6px 6px 0 0; background: rgb(255 255 255 / 0.17); }
+    .cols > .paso > i { position: absolute; inset: auto 0 0; border-radius: inherit; background: rgb(255 255 255 / 0.5); transform-origin: bottom; animation: llenar 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+    .cols > .paso.tuya { background: rgb(255 255 255 / 0.2); box-shadow: 0 0 0 2px #fff; }
+    .cols > .paso.tuya > i { background: #fff; }
     .tope { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
     .nivel { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgb(255 255 255 / 0.75); }
     .nivel span { position: absolute; right: 0; bottom: 3px; font-size: 0.8rem; font-weight: 700; line-height: 1.15; text-align: right; }
@@ -30,9 +30,9 @@ export const corto = (n: number) =>
   template: `
     <div class="cols">
       @for (t of tramos(); track t.letra) {
-        <div [class.tuya]="t.tuya" [style.height.%]="t.alto">@if (t.lleno) { <i [style.height.%]="t.lleno"></i> }@if (t.tuya) { <span class="tope">{{ corto(t.tope) }}</span> }</div>
+        <div class="paso" [class.tuya]="t.tuya" [style.height.%]="t.alto">@if (t.lleno) { <i [style.height.%]="t.lleno"></i> }@if (t.tuya) { <span class="tope">{{ corto(t.tope) }}</span> }</div>
       }
-      <div class="nivel" style="flex: none; background: none; border-radius: 0" [style.bottom.%]="nivel()"><span>{{ corto(facturado()) }}</span></div>
+      <div class="nivel" [style.bottom.%]="nivel()"><span>{{ corto(facturado()) }}</span></div>
     </div>
     <div class="letras">@for (t of tramos(); track t.letra) { <span [class.tuya]="t.tuya">{{ t.letra }}</span> }</div>
   `,
